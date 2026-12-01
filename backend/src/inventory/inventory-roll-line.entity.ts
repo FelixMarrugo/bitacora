@@ -6,7 +6,6 @@ import {
   PrimaryGeneratedColumn
 } from 'typeorm';
 import { Inventory } from './inventory.entity';
-import { InventoryRoll } from './inventory-roll.entity';
 import { InventoryRollCategory } from './inventory-roll-category.enum';
 import { decimalNumberTransformer } from './decimal.transformer';
 
@@ -24,10 +23,6 @@ export class InventoryRollLine {
 
   @Column({ type: 'int' })
   rollId: number;
-
-  @ManyToOne(() => InventoryRoll, { onDelete: 'RESTRICT' })
-  @JoinColumn({ name: 'rollId' })
-  roll: InventoryRoll;
 
   @Column({ type: 'varchar', length: 200 })
   rollName: string;

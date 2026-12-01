@@ -1,7 +1,11 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { environment } from '../../environments/environment';
-import { CatalogoItem, EntradaBitacora, ProveedorCatalogoItem } from '../models/entrada.model';
+import {
+  CatalogoItem,
+  EntradaBitacora,
+  ProveedorCatalogoItem
+} from '../models/entrada.model';
 import {
   InsumoInventario,
   CategoriaRolloInventario,
@@ -83,9 +87,12 @@ export class ApiService {
     if (environment.useMockData) {
       return this.mockDataService.getProducts(activeOnly);
     }
-    return this.http.get<CatalogoItem[]>(
-      `${environment.apiUrl}/catalogs/products${activeOnly ? '?active=true' : ''}`
-    );
+    const params = activeOnly ? new HttpParams().set('active', 'true') : undefined;
+    return this.http.get<CatalogoItem[]>(`${environment.apiUrl}/catalogs/products`, { params });
+  }
+
+  getEntryProducts(activeOnly = true) {
+    return this.getProducts(activeOnly);
   }
 
   createSupplier(nit: string, razonSocial: string) {
@@ -105,14 +112,17 @@ export class ApiService {
     return this.http.patch<ProveedorCatalogoItem>(`${environment.apiUrl}/catalogs/suppliers/${id}`, changes);
   }
 
-  createProduct(nombre: string) {
+  createProduct(payload: Omit<CatalogoItem, 'id' | 'activo'>) {
     if (environment.useMockData) {
-      return this.mockDataService.createProduct(nombre);
+      return this.mockDataService.createProduct(payload);
     }
-    return this.http.post<CatalogoItem>(`${environment.apiUrl}/catalogs/products`, { nombre });
+    return this.http.post<CatalogoItem>(`${environment.apiUrl}/catalogs/products`, payload);
   }
 
-  updateProduct(id: number, changes: Partial<Pick<CatalogoItem, 'nombre' | 'activo'>>) {
+  updateProduct(
+    id: number,
+    changes: Partial<Pick<CatalogoItem, 'nombre' | 'anchoCm' | 'rollCategory' | 'unidad' | 'activo'>>
+  ) {
     if (environment.useMockData) {
       return this.mockDataService.updateProduct(id, changes);
     }

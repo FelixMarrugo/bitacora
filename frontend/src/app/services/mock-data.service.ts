@@ -1,6 +1,11 @@
 import { Injectable } from '@angular/core';
 import { Observable, of, throwError } from 'rxjs';
-import { CatalogoItem, EntradaBitacora, ProveedorCatalogoItem } from '../models/entrada.model';
+import {
+  CatalogoItem,
+  EntradaBitacora,
+  ProductCategory,
+  ProveedorCatalogoItem
+} from '../models/entrada.model';
 
 type DashboardSummary = {
   totalEntradas: number;
@@ -116,15 +121,61 @@ export class MockDataService {
     return of({ ...suppliers[index] });
   }
 
-  createProduct(nombre: string): Observable<CatalogoItem> {
-    return this.createCatalogItem(this.productStorageKey, nombre);
+  createProduct(payload: Omit<CatalogoItem, 'id' | 'activo'>): Observable<CatalogoItem> {
+    const nombre = payload.nombre.trim();
+    const products = this.readCatalog(this.productStorageKey) ?? [];
+    if (!nombre) {
+      return throwError(() => new Error('El nombre es obligatorio.'));
+    }
+    if (products.some((item) =>
+      item.category === payload.category &&
+      item.nombre.toLocaleLowerCase() === nombre.toLocaleLowerCase() &&
+      (payload.category !== ProductCategory.ROLLO || item.anchoCm === payload.anchoCm)
+    )) {
+      return throwError(() => new Error('Ya existe un producto con ese nombre y categoría.'));
+    }
+
+    const product: CatalogoItem = {
+      ...payload,
+      id: this.nextProductId++,
+      nombre,
+      activo: true
+    };
+    products.push(product);
+    this.saveCatalog(this.productStorageKey, products);
+    return of({ ...product });
   }
 
   updateProduct(
     id: number,
-    changes: Partial<Pick<CatalogoItem, 'nombre' | 'activo'>>
+    changes: Partial<Pick<CatalogoItem, 'nombre' | 'anchoCm' | 'rollCategory' | 'unidad' | 'activo'>>
   ): Observable<CatalogoItem> {
-    return this.updateCatalogItem(this.productStorageKey, id, changes);
+    const products = this.readCatalog(this.productStorageKey) ?? [];
+    const index = products.findIndex((item) => item.id === id);
+    if (index < 0) {
+      return throwError(() => new Error('No se encontró el producto.'));
+    }
+
+    const current = products[index];
+    const nombre = changes.nombre?.trim() ?? current.nombre;
+    const anchoCm = changes.anchoCm ?? current.anchoCm;
+    if (products.some((item) =>
+      item.id !== id &&
+      item.category === current.category &&
+      item.nombre.toLocaleLowerCase() === nombre.toLocaleLowerCase() &&
+      (current.category !== ProductCategory.ROLLO || item.anchoCm === anchoCm)
+    )) {
+      return throwError(() => new Error('Ya existe un producto con ese nombre y categoría.'));
+    }
+
+    products[index] = {
+      ...current,
+      ...changes,
+      nombre,
+      ...(changes.activo !== undefined && { activo: changes.activo })
+    };
+    this.saveCatalog(this.productStorageKey, products);
+    return of({ ...products[index] });
   }
 
   getEntrada(id: number): Observable<EntradaBitacora> {
@@ -225,63 +276,31 @@ export class MockDataService {
   private uniqueNames(names: string[]): CatalogoItem[] {
     return [...new Set(names.map((name) => name.trim()).filter(Boolean))]
       .sort((a, b) => a.localeCompare(b))
-      .map((nombre, index) => ({ id: index + 1, nombre, activo: true }));
-  }
-
-  private createCatalogItem(storageKey: string, nombre: string): Observable<CatalogoItem> {
-    const cleanName = nombre.trim();
-    const items = this.readCatalog(storageKey) ?? [];
-    if (!cleanName) {
-      return throwError(() => new Error('El nombre es obligatorio.'));
-    }
-    if (items.some((item) => item.nombre.toLocaleLowerCase() === cleanName.toLocaleLowerCase())) {
-      return throwError(() => new Error('Ya existe un producto con ese nombre.'));
-    }
-
-    const item = {
-      id: this.nextProductId++,
-      nombre: cleanName,
-      activo: true
-    };
-    items.push(item);
-    this.saveCatalog(storageKey, items);
-    return of({ ...item });
-  }
-
-  private updateCatalogItem(
-    storageKey: string,
-    id: number,
-    changes: Partial<Pick<CatalogoItem, 'nombre' | 'activo'>>
-  ): Observable<CatalogoItem> {
-    const items = this.readCatalog(storageKey) ?? [];
-    const index = items.findIndex((item) => item.id === id);
-    if (index < 0) {
-      return throwError(() => new Error('No se encontró el elemento del catálogo.'));
-    }
-
-    const nombre = changes.nombre?.trim();
-    if (changes.nombre !== undefined && !nombre) {
-      return throwError(() => new Error('El nombre es obligatorio.'));
-    }
-    if (nombre && items.some((item) =>
-      item.id !== id && item.nombre.toLocaleLowerCase() === nombre.toLocaleLowerCase()
-    )) {
-      return throwError(() => new Error('Ya existe un elemento con ese nombre.'));
-    }
-
-    items[index] = {
-      ...items[index],
-      ...(nombre && { nombre }),
-      ...(changes.activo !== undefined && { activo: changes.activo })
-    };
-    this.saveCatalog(storageKey, items);
-    return of({ ...items[index] });
+      .map((nombre, index) => ({
+        id: index + 1,
+        nombre,
+        category: ProductCategory.MATERIA_PRIMA,
+        activo: true
+      }));
   }
 
   private readCatalog(storageKey: string, useDefault = true): CatalogoItem[] | null {
     const stored = localStorage.getItem(storageKey);
     if (stored) {
-      return JSON.parse(stored) as CatalogoItem[];
+      const items = JSON.parse(stored) as Array<Partial<CatalogoItem> & {
+        id: number;
+        nombre: string;
+        activo?: boolean;
+      }>;
+      return items.map((item) => ({
+        id: item.id,
+        nombre: item.nombre,
+        category: item.category ?? ProductCategory.MATERIA_PRIMA,
+        anchoCm: item.anchoCm ?? null,
+        rollCategory: item.rollCategory ?? null,
+        unidad: item.unidad ?? null,
+        activo: item.activo ?? true
+      }));
     }
     return useDefault ? [] : null;
   }

@@ -136,6 +136,14 @@ export class InventoryFormPage implements OnInit {
     );
   }
 
+  rollLabel(roll: RolloInventario): string {
+    const widthSuffix = ` - Rollo ${roll.anchoCm} cm`;
+    const name = roll.nombre.endsWith(widthSuffix)
+      ? roll.nombre
+      : `${roll.nombre} ${roll.anchoCm} cm`;
+    return `${name}${roll.activo ? '' : ' (inactivo)'}`;
+  }
+
   onRollSelectionChange(line: LineaRolloInventario): void {
     const roll = this.rolls.find((item) => item.id === Number(line.rollId));
     if (roll) {

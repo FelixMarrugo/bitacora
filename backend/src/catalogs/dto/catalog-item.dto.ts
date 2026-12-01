@@ -1,4 +1,17 @@
-import { IsBoolean, IsOptional, IsString, Matches, MaxLength, MinLength } from 'class-validator';
+import {
+  IsBoolean,
+  IsEnum,
+  IsInt,
+  IsOptional,
+  IsString,
+  Matches,
+  Max,
+  MaxLength,
+  Min,
+  MinLength
+} from 'class-validator';
+import { InventoryRollCategory } from '../../inventory/inventory-roll-category.enum';
+import { ProductCategory } from '../product-category.enum';
 
 export class CreateCatalogItemDto {
   @IsString()
@@ -6,6 +19,26 @@ export class CreateCatalogItemDto {
   @MaxLength(200)
   @Matches(/\S/)
   nombre: string;
+
+  @IsEnum(ProductCategory)
+  category: ProductCategory;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(999)
+  anchoCm?: number;
+
+  @IsOptional()
+  @IsEnum(InventoryRollCategory)
+  rollCategory?: InventoryRollCategory;
+
+  @IsOptional()
+  @IsString()
+  @MinLength(1)
+  @MaxLength(30)
+  @Matches(/\S/)
+  unidad?: string;
 }
 
 export class UpdateCatalogItemDto {
@@ -15,6 +48,23 @@ export class UpdateCatalogItemDto {
   @MaxLength(200)
   @Matches(/\S/)
   nombre?: string;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(999)
+  anchoCm?: number;
+
+  @IsOptional()
+  @IsEnum(InventoryRollCategory)
+  rollCategory?: InventoryRollCategory;
+
+  @IsOptional()
+  @IsString()
+  @MinLength(1)
+  @MaxLength(30)
+  @Matches(/\S/)
+  unidad?: string;
 
   @IsOptional()
   @IsBoolean()

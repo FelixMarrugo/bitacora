@@ -12,6 +12,9 @@ export class InventorySupply {
   @Column({ type: 'varchar', length: 30, default: 'unidad' })
   unidad: string;
 
+  @Column({ type: 'int', nullable: true })
+  productId?: number | null;
+
   @Column({ type: 'boolean', default: true })
   activo: boolean;
 }

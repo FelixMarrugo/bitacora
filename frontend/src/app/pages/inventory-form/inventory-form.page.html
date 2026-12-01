@@ -37,7 +37,7 @@
             <label class="col-span-2 grid min-w-0 gap-1.5 text-sm font-medium text-slate-700 sm:col-span-1">
               Producto
               <select class="w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm" [(ngModel)]="line.rollId" (ngModelChange)="onRollSelectionChange(line)" [name]="'roll-' + categoryIndex + '-' + i" title="Selecciona un producto de esta categoría." required>
-                <option *ngFor="let roll of rollOptionsFor(line, category)" [ngValue]="roll.id">{{ roll.nombre }} {{ roll.anchoCm }} cm{{ roll.activo ? '' : ' (inactivo)' }}</option>
+                <option *ngFor="let roll of rollOptionsFor(line, category)" [ngValue]="roll.id">{{ rollLabel(roll) }}</option>
               </select>
             </label>
             <label class="grid min-w-0 gap-1.5 text-sm font-medium text-slate-700">

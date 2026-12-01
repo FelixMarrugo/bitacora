@@ -20,6 +20,9 @@ export class InventoryRoll {
   })
   category: InventoryRollCategory;
 
+  @Column({ type: 'int', nullable: true })
+  productId?: number | null;
+
   @Column({ type: 'boolean', default: true })
   activo: boolean;
 }

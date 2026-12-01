@@ -6,7 +6,6 @@ import {
   PrimaryGeneratedColumn
 } from 'typeorm';
 import { Inventory } from './inventory.entity';
-import { InventorySupply } from './inventory-supply.entity';
 import { decimalNumberTransformer } from './decimal.transformer';
 
 @Entity('inventory_supply_lines')
@@ -23,10 +22,6 @@ export class InventorySupplyLine {
 
   @Column({ type: 'int' })
   supplyId: number;
-
-  @ManyToOne(() => InventorySupply, { onDelete: 'RESTRICT' })
-  @JoinColumn({ name: 'supplyId' })
-  supply: InventorySupply;
 
   @Column({ type: 'varchar', length: 200 })
   supplyName: string;

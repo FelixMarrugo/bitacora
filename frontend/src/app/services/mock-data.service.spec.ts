@@ -1,5 +1,6 @@
 import { firstValueFrom } from 'rxjs';
-import { EntradaBitacora } from '../models/entrada.model';
+import { EntradaBitacora, ProductCategory } from '../models/entrada.model';
+import { CategoriaRolloInventario } from '../models/inventario.model';
 import { MockDataService } from './mock-data.service';
 
 describe('MockDataService catalogs and product lines', () => {
@@ -32,10 +33,24 @@ describe('MockDataService catalogs and product lines', () => {
     expect(newSupplier.nit).toBe('901.234.567-8');
     expect(newSupplier.razonSocial).toBe('Proveedor temporal');
 
-    const createdProduct = await firstValueFrom(service.createProduct('Producto temporal'));
+    const createdProduct = await firstValueFrom(service.createProduct({
+      nombre: 'Producto temporal',
+      category: ProductCategory.MATERIA_PRIMA
+    }));
     await firstValueFrom(service.updateProduct(createdProduct.id, { activo: false }));
     expect((await firstValueFrom(service.getProducts(true))).some((item) => item.id === createdProduct.id))
       .toBeFalse();
+
+    const createdRoll = await firstValueFrom(service.createProduct({
+      nombre: 'Rollo temporal',
+      category: ProductCategory.ROLLO,
+      anchoCm: 26,
+      rollCategory: CategoriaRolloInventario.PAN_MASA
+    }));
+    expect(createdRoll).toEqual(jasmine.objectContaining({
+      category: ProductCategory.ROLLO,
+      anchoCm: 26
+    }));
 
     const entry: EntradaBitacora = {
       fecha: '2026-03-01',
