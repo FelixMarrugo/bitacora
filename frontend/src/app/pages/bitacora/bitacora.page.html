@@ -133,8 +133,8 @@
                 required
               >
                 <option value="">Seleccione un producto</option>
-                <option *ngFor="let product of products" [value]="product.nombre" [disabled]="isProductSelected(product.nombre, i)">
-                  {{ product.nombre }}
+                <option *ngFor="let product of products" [value]="productLabel(product)" [disabled]="isProductSelected(productLabel(product), i)">
+                  {{ productLabel(product) }}
                 </option>
               </select>
             </label>

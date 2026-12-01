@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { IonicModule } from '@ionic/angular/lazy';
 import { Router } from '@angular/router';
@@ -14,21 +14,13 @@ import { sumQuantities } from '../../utils/quantity';
   imports: [CommonModule, IonicModule, FormsModule],
   templateUrl: './dashboard.page.html'
 })
-export class DashboardPage implements OnInit {
-  summary = {
-    entradas: 0,
-    proveedor: 'Sin registros',
-    pendientes: 0,
-    enErp: 0
-  };
-
+export class DashboardPage {
   entries: EntradaBitacora[] = [];
   filteredEntries: EntradaBitacora[] = [];
   entrySearch = '';
   erpFilter: 'all' | 'entered' | 'pending' = 'all';
   dateFrom = '';
   dateTo = '';
-  isLoadingSummary = true;
   isLoadingEntries = true;
   filterMessage = '';
 
@@ -37,14 +29,7 @@ export class DashboardPage implements OnInit {
     private readonly router: Router
   ) {}
 
-  ngOnInit(): void {
-    const currentMonth = this.getCurrentMonthRange();
-    this.dateFrom = currentMonth.from;
-    this.dateTo = currentMonth.to;
-  }
-
   ionViewWillEnter(): void {
-    this.loadDashboard();
     this.loadEntries();
   }
 
@@ -56,9 +41,20 @@ export class DashboardPage implements OnInit {
         .toLocaleLowerCase()
         .includes(searchTerm);
       const matchesErp = this.erpFilter === 'all'
-        || entry.yaIngresadoErp === (this.erpFilter === 'entered');
+        || Boolean(entry.yaIngresadoErp) === (this.erpFilter === 'entered');
       return matchesSearch && matchesErp;
     });
+  }
+
+  get summary() {
+    const visibleEntries = this.visibleEntries;
+    const enErp = visibleEntries.filter((entry) => Boolean(entry.yaIngresadoErp)).length;
+
+    return {
+      entradas: visibleEntries.length,
+      pendientes: visibleEntries.length - enErp,
+      enErp
+    };
   }
 
   productSummary(entry: EntradaBitacora): string {
@@ -98,30 +94,6 @@ export class DashboardPage implements OnInit {
     return `${year}-${month}-${day}`;
   }
 
-  loadDashboard(): void {
-    this.isLoadingSummary = true;
-    this.apiService.getDashboard().subscribe({
-      next: (res: any) => {
-        this.isLoadingSummary = false;
-        this.summary = {
-          entradas: res.totalEntradas ?? 0,
-          proveedor: res.proveedorMasActivo ?? 'Sin registros',
-          pendientes: res.pendientes ?? 0,
-          enErp: res.enErp ?? 0
-        };
-      },
-      error: () => {
-        this.isLoadingSummary = false;
-        this.summary = {
-          entradas: 0,
-          proveedor: 'Sin registros',
-          pendientes: 0,
-          enErp: 0
-        };
-      }
-    });
-  }
-
   loadEntries(): void {
     this.isLoadingEntries = true;
     this.apiService.getEntradas().subscribe({
@@ -159,12 +131,10 @@ export class DashboardPage implements OnInit {
   }
 
   private filterEntries(): void {
-    const from = this.dateFrom || this.getCurrentMonthRange().from;
-    const to = this.dateTo || this.getCurrentMonthRange().to;
-
     this.filteredEntries = this.entries.filter((entry) => {
       const itemDate = entry.fecha ?? '';
-      return itemDate >= from && itemDate <= to;
+      return (!this.dateFrom || itemDate >= this.dateFrom)
+        && (!this.dateTo || itemDate <= this.dateTo);
     });
   }
 
@@ -211,7 +181,6 @@ export class DashboardPage implements OnInit {
 
       this.apiService.deleteEntrada(id).subscribe({
         next: () => {
-          this.loadDashboard();
           this.loadEntries();
           void Swal.fire({
             icon: 'success',

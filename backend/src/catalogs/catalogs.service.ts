@@ -4,6 +4,7 @@ import { Repository } from 'typeorm';
 import { CreateCatalogItemDto, UpdateCatalogItemDto } from './dto/catalog-item.dto';
 import { CreateSupplierDto, UpdateSupplierDto } from './dto/supplier.dto';
 import { Product } from './product.entity';
+import { ProductCategory } from './product-category.enum';
 import { Supplier } from './supplier.entity';
 
 @Injectable()
@@ -27,10 +28,13 @@ export class CatalogsService {
     }));
   }
 
-  findProducts(activeOnly: boolean) {
+  findProducts(activeOnly: boolean, category?: ProductCategory) {
     return this.productRepository.find({
-      where: activeOnly ? { activo: true } : {},
-      order: { nombre: 'ASC' }
+      where: {
+        ...(activeOnly && { activo: true }),
+        ...(category && { category })
+      },
+      order: { category: 'ASC', nombre: 'ASC', anchoCm: 'ASC' }
     });
   }
 
@@ -54,11 +58,14 @@ export class CatalogsService {
   async createProduct(dto: CreateCatalogItemDto) {
     const nombre = dto.nombre.trim();
     this.validateName(nombre);
-    if (await this.productRepository.findOne({ where: { nombre } })) {
-      throw new ConflictException('Ya existe un producto con ese nombre.');
-    }
+    const details = this.getProductDetails(dto.category, dto);
+    await this.ensureUniqueProduct(dto.category, nombre, details.anchoCm);
 
-    return this.productRepository.save(this.productRepository.create({ nombre }));
+    return this.productRepository.save(this.productRepository.create({
+      nombre,
+      category: dto.category,
+      ...details
+    }));
   }
 
   async updateSupplier(id: number, dto: UpdateSupplierDto) {
@@ -99,15 +106,21 @@ export class CatalogsService {
       throw new NotFoundException(`Producto ${id} no encontrado.`);
     }
 
+    const nombre = dto.nombre === undefined ? product.nombre : dto.nombre.trim();
+    this.validateName(nombre);
+    const details = this.getProductDetails(product.category, {
+      anchoCm: dto.anchoCm ?? product.anchoCm ?? undefined,
+      rollCategory: dto.rollCategory ?? product.rollCategory ?? undefined,
+      unidad: dto.unidad ?? product.unidad ?? undefined
+    });
+    await this.ensureUniqueProduct(product.category, nombre, details.anchoCm, id);
+
     if (dto.nombre !== undefined) {
-      const nombre = dto.nombre.trim();
-      this.validateName(nombre);
-      const duplicate = await this.productRepository.findOne({ where: { nombre } });
-      if (duplicate && duplicate.id !== id) {
-        throw new ConflictException('Ya existe un producto con ese nombre.');
-      }
       product.nombre = nombre;
     }
+    product.anchoCm = details.anchoCm;
+    product.rollCategory = details.rollCategory;
+    product.unidad = details.unidad;
     if (dto.activo !== undefined) {
       product.activo = dto.activo;
     }
@@ -138,6 +151,66 @@ export class CatalogsService {
   private validateName(nombre: string): void {
     if (!nombre) {
       throw new BadRequestException('El nombre es obligatorio.');
+    }
+  }
+
+  private getProductDetails(
+    category: ProductCategory,
+    details: Pick<CreateCatalogItemDto, 'anchoCm' | 'rollCategory' | 'unidad'>
+  ): Pick<Product, 'anchoCm' | 'rollCategory' | 'unidad'> {
+    if (category === ProductCategory.MATERIA_PRIMA) {
+      if (details.anchoCm !== undefined || details.rollCategory !== undefined || details.unidad !== undefined) {
+        throw new BadRequestException('Materia prima no admite ancho, grupo de rollo ni unidad.');
+      }
+      return { anchoCm: null, rollCategory: null, unidad: null };
+    }
+
+    if (category === ProductCategory.ROLLO) {
+      if (
+        !Number.isInteger(details.anchoCm) ||
+        details.anchoCm! < 1 ||
+        details.anchoCm! > 999 ||
+        !details.rollCategory ||
+        details.unidad !== undefined
+      ) {
+        throw new BadRequestException('El rollo requiere un ancho entre 1 y 999 cm y un grupo válido.');
+      }
+      return {
+        anchoCm: details.anchoCm,
+        rollCategory: details.rollCategory,
+        unidad: null
+      };
+    }
+
+    if (category === ProductCategory.INSUMO_ADICIONAL) {
+      const unidad = details.unidad?.trim();
+      if (!unidad || unidad.length > 30 || details.anchoCm !== undefined || details.rollCategory !== undefined) {
+        throw new BadRequestException('El insumo requiere una unidad de hasta 30 caracteres.');
+      }
+      return { anchoCm: null, rollCategory: null, unidad };
+    }
+
+    throw new BadRequestException('Selecciona una categoría de producto válida.');
+  }
+
+  private async ensureUniqueProduct(
+    category: ProductCategory,
+    nombre: string,
+    anchoCm: number | null | undefined,
+    exceptId?: number
+  ): Promise<void> {
+    const products = await this.productRepository.find({ where: { category } });
+    const duplicate = products.some((product) =>
+      product.id !== exceptId &&
+      product.nombre.trim().toLocaleLowerCase() === nombre.trim().toLocaleLowerCase() &&
+      (category !== ProductCategory.ROLLO || product.anchoCm === anchoCm)
+    );
+    if (duplicate) {
+      throw new ConflictException(
+        category === ProductCategory.ROLLO
+          ? 'Ya existe un rollo con ese nombre y medida.'
+          : 'Ya existe un producto con ese nombre en la categoría seleccionada.'
+      );
     }
   }
 }

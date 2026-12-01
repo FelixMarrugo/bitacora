@@ -10,24 +10,24 @@
     <section class="grid gap-4 md:grid-cols-2" aria-label="Resumen y filtros">
       <div class="grid grid-cols-3 gap-2 sm:gap-3 md:col-start-1 md:row-start-1">
         <article class="grid min-h-28 content-between gap-2 rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
-          <p class="text-[11px] font-medium leading-tight text-slate-500 sm:text-sm sm:leading-normal">Entradas del mes</p>
+          <p class="text-[11px] font-medium leading-tight text-slate-500 sm:text-sm sm:leading-normal">Entradas visibles</p>
           <h2 class="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
-            <ion-spinner *ngIf="isLoadingSummary" name="crescent" class="h-5 w-5"></ion-spinner>
-            <span *ngIf="!isLoadingSummary">{{ summary.entradas }}</span>
+            <ion-spinner *ngIf="isLoadingEntries" name="crescent" class="h-5 w-5"></ion-spinner>
+            <span *ngIf="!isLoadingEntries">{{ summary.entradas }}</span>
           </h2>
         </article>
         <article class="grid min-h-28 content-between gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 shadow-sm sm:p-4">
           <p class="text-[11px] font-medium leading-tight text-amber-800 sm:text-sm sm:leading-normal">Pendientes</p>
           <h2 class="text-xl font-bold tracking-tight text-amber-900 sm:text-2xl">
-            <ion-spinner *ngIf="isLoadingSummary" name="crescent" class="h-5 w-5"></ion-spinner>
-            <span *ngIf="!isLoadingSummary">{{ summary.pendientes }}</span>
+            <ion-spinner *ngIf="isLoadingEntries" name="crescent" class="h-5 w-5"></ion-spinner>
+            <span *ngIf="!isLoadingEntries">{{ summary.pendientes }}</span>
           </h2>
         </article>
         <article class="grid min-h-28 content-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 shadow-sm sm:p-4">
           <p class="text-[11px] font-medium leading-tight text-emerald-800 sm:text-sm sm:leading-normal">Ingresados al ERP</p>
           <h2 class="text-xl font-bold tracking-tight text-emerald-900 sm:text-2xl">
-            <ion-spinner *ngIf="isLoadingSummary" name="crescent" class="h-5 w-5"></ion-spinner>
-            <span *ngIf="!isLoadingSummary">{{ summary.enErp }}</span>
+            <ion-spinner *ngIf="isLoadingEntries" name="crescent" class="h-5 w-5"></ion-spinner>
+            <span *ngIf="!isLoadingEntries">{{ summary.enErp }}</span>
           </h2>
         </article>
       </div>
@@ -71,6 +71,7 @@
             Mes actual
           </button>
         </div>
+        <p class="text-xs text-slate-500">Deja las fechas vacías para ver todas las entradas.</p>
         <p *ngIf="filterMessage" class="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700" role="alert">
           {{ filterMessage }}
         </p>

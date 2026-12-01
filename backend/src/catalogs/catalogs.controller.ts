@@ -12,6 +12,7 @@ import {
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { CatalogsService } from './catalogs.service';
 import { CreateCatalogItemDto, UpdateCatalogItemDto } from './dto/catalog-item.dto';
+import { ProductCategory } from './product-category.enum';
 import { CreateSupplierDto, UpdateSupplierDto } from './dto/supplier.dto';
 
 @Controller('catalogs')
@@ -35,8 +36,11 @@ export class CatalogsController {
   }
 
   @Get('products')
-  findProducts(@Query('active') active?: string) {
-    return this.catalogsService.findProducts(active === 'true');
+  findProducts(
+    @Query('active') active?: string,
+    @Query('category') category?: ProductCategory
+  ) {
+    return this.catalogsService.findProducts(active === 'true', category);
   }
 
   @Post('products')

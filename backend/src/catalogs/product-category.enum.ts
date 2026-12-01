@@ -1,0 +1,5 @@
+export enum ProductCategory {
+  MATERIA_PRIMA = 'MATERIA_PRIMA',
+  ROLLO = 'ROLLO',
+  INSUMO_ADICIONAL = 'INSUMO_ADICIONAL'
+}

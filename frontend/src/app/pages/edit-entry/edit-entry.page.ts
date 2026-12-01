@@ -5,9 +5,11 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { IonicModule } from '@ionic/angular/lazy';
 import Swal from 'sweetalert2';
 import {
+  catalogProductLabel,
   CatalogoItem,
   EntradaBitacora,
   EntradaProducto,
+  ProductCategory,
   ProveedorCatalogoItem
 } from '../../models/entrada.model';
 import { ApiService } from '../../services/api.service';
@@ -97,7 +99,7 @@ export class EditEntryPage implements OnInit {
       },
       error: () => this.statusMessage = 'No se pudieron cargar las opciones de proveedores.'
     });
-    this.apiService.getProducts().subscribe({
+    this.apiService.getEntryProducts(false).subscribe({
       next: (products) => {
         this.products = products;
         this.ensureCurrentCatalogValues();
@@ -132,8 +134,13 @@ export class EditEntryPage implements OnInit {
     }
 
     const additionalProducts = (this.entry.productos ?? [])
-      .filter((line) => !this.products.some((item) => item.nombre === line.producto))
-      .map((line) => ({ id: 0, nombre: line.producto, activo: false }));
+      .filter((line) => !this.products.some((item) => this.productLabel(item) === line.producto))
+      .map((line) => ({
+        id: 0,
+        nombre: line.producto,
+        category: ProductCategory.MATERIA_PRIMA,
+        activo: false
+      }));
     this.products = [...this.products, ...additionalProducts];
   }
 
@@ -149,6 +156,10 @@ export class EditEntryPage implements OnInit {
     return !!this.entry.productos?.some(
       (item, index) => index !== currentIndex && item.producto === productName
     );
+  }
+
+  productLabel(product: CatalogoItem): string {
+    return catalogProductLabel(product);
   }
 
   selectSupplier(razonSocial: string): void {

@@ -5,7 +5,13 @@ import { Router, RouterLink } from '@angular/router';
 import { IonicModule } from '@ionic/angular/lazy';
 import Swal from 'sweetalert2';
 import { ApiService } from '../../services/api.service';
-import { CatalogoItem, EntradaBitacora, EntradaProducto, ProveedorCatalogoItem } from '../../models/entrada.model';
+import {
+  catalogProductLabel,
+  CatalogoItem,
+  EntradaBitacora,
+  EntradaProducto,
+  ProveedorCatalogoItem
+} from '../../models/entrada.model';
 import { filterSuppliersByName } from '../../utils/supplier-search';
 import { isValidQuantity } from '../../utils/quantity';
 
@@ -64,7 +70,7 @@ export class BitacoraPage implements OnInit {
       }
     });
 
-    this.apiService.getProducts(true).subscribe({
+    this.apiService.getEntryProducts(true).subscribe({
       next: (products) => {
         this.products = products;
         this.finishCatalogLoading();
@@ -97,6 +103,10 @@ export class BitacoraPage implements OnInit {
     return !!this.entry.productos?.some(
       (item, index) => index !== currentIndex && item.producto === productName
     );
+  }
+
+  productLabel(product: CatalogoItem): string {
+    return catalogProductLabel(product);
   }
 
   selectSupplier(razonSocial: string): void {
@@ -219,7 +229,7 @@ export class BitacoraPage implements OnInit {
     if (
       products.length === 0 ||
       products.some((item) =>
-        !this.products.some((product) => product.nombre === item.producto) ||
+        !this.products.some((product) => this.productLabel(product) === item.producto) ||
         !isValidQuantity(item.cantidad)
       ) ||
       new Set(products.map((item) => item.producto.toLocaleLowerCase())).size !== products.length

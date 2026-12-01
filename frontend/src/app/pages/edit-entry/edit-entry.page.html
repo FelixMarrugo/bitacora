@@ -117,8 +117,8 @@
             Producto
             <select class="w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-sky-600 focus:outline-none focus:ring-4 focus:ring-sky-100" [(ngModel)]="line.producto" [name]="'producto-' + i" title="Seleccione un producto del catálogo. No se puede repetir en la misma entrada." required>
               <option value="">Seleccione un producto</option>
-              <option *ngFor="let product of products" [value]="product.nombre" [disabled]="isProductSelected(product.nombre, i) || (!product.activo && line.producto !== product.nombre)">
-                {{ product.nombre }}{{ product.activo ? '' : ' (inactivo)' }}
+              <option *ngFor="let product of products" [value]="productLabel(product)" [disabled]="isProductSelected(productLabel(product), i) || (!product.activo && line.producto !== productLabel(product))">
+                {{ productLabel(product) }}{{ product.activo ? '' : ' (inactivo)' }}
               </option>
             </select>
           </label>

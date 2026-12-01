@@ -1,0 +1,105 @@
+<ion-content>
+  <main class="mx-auto grid w-full max-w-screen-xl gap-6 p-4 sm:p-6 lg:p-8">
+    <header class="flex flex-wrap items-end justify-between gap-4">
+      <div class="grid gap-2">
+        <p class="text-sm font-semibold text-sky-700">Control de existencias</p>
+        <h1 class="text-3xl font-bold tracking-tight text-slate-900">Inventarios</h1>
+        <p class="text-sm text-slate-500">Consulta los conteos guardados o inicia uno nuevo.</p>
+      </div>
+      <a class="inline-flex min-h-11 items-center justify-center rounded-lg bg-sky-700 px-5 py-2.5 text-sm font-semibold text-white no-underline hover:bg-sky-800" routerLink="/inventario/nuevo">
+        Nuevo inventario
+      </a>
+    </header>
+
+    <section class="grid gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+      <label class="grid gap-1.5 text-sm font-medium text-slate-700">
+        Desde
+        <input class="rounded-lg border border-slate-300 px-3 py-2.5 text-sm" type="date" name="from" [(ngModel)]="from">
+      </label>
+      <label class="grid gap-1.5 text-sm font-medium text-slate-700">
+        Hasta
+        <input class="rounded-lg border border-slate-300 px-3 py-2.5 text-sm" type="date" name="to" [(ngModel)]="to">
+      </label>
+      <div class="flex gap-2">
+        <button class="min-h-11 flex-1 rounded-lg bg-slate-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-900 sm:flex-none" type="button" (click)="loadInventories()">Filtrar</button>
+        <button class="min-h-11 rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50" type="button" (click)="from = ''; to = ''; loadInventories()">Limpiar</button>
+      </div>
+    </section>
+
+    <p *ngIf="statusMessage" class="rounded-lg bg-rose-50 px-4 py-3 text-sm text-rose-700" role="alert">{{ statusMessage }}</p>
+    <section *ngIf="isLoading" class="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">Cargando inventarios...</section>
+    <section *ngIf="!isLoading && inventories.length === 0" class="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center">
+      <h2 class="font-semibold text-slate-900">No hay inventarios para mostrar</h2>
+      <p class="mt-1 text-sm text-slate-500">Prueba otro rango de fechas o registra el primer inventario.</p>
+    </section>
+
+    <section *ngIf="!isLoading && inventories.length > 0" class="grid items-start gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <article *ngFor="let inventory of inventories" class="grid content-start gap-3 self-start rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wide text-sky-700">Inventario #{{ inventory.id }}</p>
+            <h2 class="mt-1 text-lg font-bold text-slate-900">{{ inventory.fecha | date:'dd/MM/yyyy':'UTC' }}</h2>
+          </div>
+          <span class="rounded-full bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-800">Guardado</span>
+        </div>
+        <dl class="grid grid-cols-2 gap-3 text-sm">
+          <div><dt class="text-slate-500">Cantidad total de rollos</dt><dd class="font-semibold text-slate-900">{{ totalRollQuantity(inventory) }}</dd></div>
+          <div><dt class="text-slate-500">Peso total</dt><dd class="font-semibold text-slate-900">{{ totalRollKg(inventory) | number:'1.0-3' }} kg</dd></div>
+        </dl>
+        <div class="text-sm">
+          <span class="text-slate-500">Realizado por</span>
+          <p class="font-medium text-slate-900">{{ inventory.createdByUsername }}</p>
+        </div>
+        <button
+          class="flex min-h-10 items-center justify-between rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-sky-800 transition-colors hover:bg-sky-50"
+          type="button"
+          [attr.aria-expanded]="isSummaryExpanded(inventory.id)"
+          [attr.aria-controls]="'inventory-summary-' + inventory.id"
+          (click)="toggleSummary(inventory.id)"
+        >
+          <span>{{ isSummaryExpanded(inventory.id) ? 'Ver menos' : 'Ver más' }}</span>
+          <span class="transition-transform duration-300" [class.rotate-180]="isSummaryExpanded(inventory.id)" aria-hidden="true">⌄</span>
+        </button>
+        <div
+          class="grid overflow-hidden transition-all duration-300 ease-in-out"
+          [style.gridTemplateRows]="isSummaryExpanded(inventory.id) ? '1fr' : '0fr'"
+          [attr.aria-hidden]="!isSummaryExpanded(inventory.id)"
+          [attr.inert]="isSummaryExpanded(inventory.id) ? null : ''"
+        >
+          <section [id]="'inventory-summary-' + inventory.id" class="min-h-0 overflow-hidden" aria-label="Resumen por categoría">
+            <div class="grid gap-3 border-t border-slate-100 pt-3">
+              <dl class="grid grid-cols-2 gap-3 text-sm">
+                <div><dt class="text-slate-500">Insumos contados</dt><dd class="font-medium text-slate-900">{{ inventory.supplyLines.length }}</dd></div>
+              </dl>
+              <div>
+                <h3 class="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Desglose por categoría</h3>
+                <div class="overflow-x-auto">
+                  <table class="w-full min-w-[380px] text-left text-sm">
+                    <thead class="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500">
+                      <tr>
+                        <th class="py-2 pr-2 font-semibold" scope="col">Categoría</th>
+                        <th class="px-2 py-2 text-right font-semibold" scope="col">Rollos</th>
+                        <th class="py-2 pl-2 text-right font-semibold" scope="col">Kilos</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                      <tr *ngFor="let category of rollCategories">
+                        <th class="py-2 pr-2 text-left font-medium text-slate-700" scope="row">{{ category }}</th>
+                        <td class="px-2 py-2 text-right text-slate-700">{{ totalRollQuantityForCategory(inventory, category) }}</td>
+                        <td class="py-2 pl-2 text-right font-semibold text-slate-900">{{ totalRollKgForCategory(inventory, category) | number:'1.0-3' }} kg</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+        <div class="flex flex-wrap gap-2 border-t border-slate-100 pt-3">
+          <a class="rounded-lg bg-sky-700 px-3 py-2 text-sm font-semibold text-white no-underline hover:bg-sky-800" [routerLink]="['/inventario', inventory.id, 'reporte']">Ver reporte</a>
+          <a class="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700 no-underline hover:bg-slate-50" [routerLink]="['/inventario/editar', inventory.id]">Editar</a>
+        </div>
+      </article>
+    </section>
+  </main>
+</ion-content>

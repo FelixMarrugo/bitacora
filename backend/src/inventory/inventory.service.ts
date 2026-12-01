@@ -1,0 +1,501 @@
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException
+} from '@nestjs/common';
+import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
+import { DataSource, In, Repository } from 'typeorm';
+import { Product } from '../catalogs/product.entity';
+import { ProductCategory } from '../catalogs/product-category.enum';
+import {
+  CreateInventoryDto,
+  CreateInventoryRollDto,
+  CreateInventorySupplyDto,
+  InventoryRollLineDto,
+  InventorySupplyLineDto,
+  UpdateInventoryDto,
+  UpdateInventoryRollDto,
+  UpdateInventorySupplyDto
+} from './dto/inventory.dto';
+import { InventoryRollLine } from './inventory-roll-line.entity';
+import {
+  INVENTORY_ROLL_CATEGORIES,
+  InventoryRollCategory
+} from './inventory-roll-category.enum';
+import { InventoryRoll } from './inventory-roll.entity';
+import { InventorySupplyLine } from './inventory-supply-line.entity';
+import { InventorySupply } from './inventory-supply.entity';
+import { Inventory } from './inventory.entity';
+
+export interface InventoryActor {
+  id: number;
+  username: string;
+}
+
+@Injectable()
+export class InventoryService {
+  constructor(
+    @InjectDataSource()
+    private readonly dataSource: DataSource,
+    @InjectRepository(Inventory)
+    private readonly inventoryRepository: Repository<Inventory>,
+    @InjectRepository(Product)
+    private readonly productRepository: Repository<Product>
+  ) {}
+
+  async findRolls(activeOnly: boolean): Promise<InventoryRoll[]> {
+    const products = await this.productRepository.find({
+      where: {
+        category: ProductCategory.ROLLO,
+        ...(activeOnly && { activo: true })
+      },
+      order: { nombre: 'ASC', anchoCm: 'ASC' }
+    });
+    return products.map((product) => this.toInventoryRoll(product));
+  }
+
+  async createRoll(dto: CreateInventoryRollDto): Promise<InventoryRoll> {
+    const nombre = this.requireText(dto.nombre, 'El nombre del rollo es obligatorio.');
+    const existing = await this.productRepository.findOne({
+      where: { nombre, anchoCm: dto.anchoCm, category: ProductCategory.ROLLO }
+    });
+    if (existing) {
+      throw new ConflictException('Ya existe un rollo con ese nombre y medida.');
+    }
+
+    const product = await this.productRepository.save(this.productRepository.create({
+      nombre,
+      anchoCm: dto.anchoCm,
+      rollCategory: dto.category,
+      category: ProductCategory.ROLLO
+    }));
+    return this.toInventoryRoll(product);
+  }
+
+  async updateRoll(id: number, dto: UpdateInventoryRollDto): Promise<InventoryRoll> {
+    const product = await this.productRepository.findOne({
+      where: { id, category: ProductCategory.ROLLO }
+    });
+    if (!product) {
+      throw new NotFoundException(`Rollo ${id} no encontrado.`);
+    }
+
+    const nombre = dto.nombre === undefined
+      ? product.nombre
+      : this.requireText(dto.nombre, 'El nombre del rollo es obligatorio.');
+    const anchoCm = dto.anchoCm ?? product.anchoCm;
+    if (typeof anchoCm !== 'number') {
+      throw new BadRequestException('El ancho del rollo debe estar configurado.');
+    }
+    const duplicate = await this.productRepository.findOne({
+      where: { nombre, anchoCm, category: ProductCategory.ROLLO }
+    });
+    if (duplicate && duplicate.id !== id) {
+      throw new ConflictException('Ya existe un rollo con ese nombre y medida.');
+    }
+
+    product.nombre = nombre;
+    product.anchoCm = anchoCm;
+    if (dto.category !== undefined) {
+      product.rollCategory = dto.category;
+    }
+    if (dto.activo !== undefined) {
+      product.activo = dto.activo;
+    }
+
+    return this.toInventoryRoll(await this.productRepository.save(product));
+  }
+
+  async findSupplies(activeOnly: boolean): Promise<InventorySupply[]> {
+    const products = await this.productRepository.find({
+      where: {
+        category: ProductCategory.INSUMO_ADICIONAL,
+        ...(activeOnly && { activo: true })
+      },
+      order: { nombre: 'ASC' }
+    });
+    return products.map((product) => this.toInventorySupply(product));
+  }
+
+  async createSupply(dto: CreateInventorySupplyDto): Promise<InventorySupply> {
+    const nombre = this.requireText(dto.nombre, 'El nombre del insumo es obligatorio.');
+    const unidad = this.requireText(dto.unidad, 'La unidad del insumo es obligatoria.');
+    if (await this.productRepository.findOne({
+      where: { nombre, category: ProductCategory.INSUMO_ADICIONAL }
+    })) {
+      throw new ConflictException('Ya existe un insumo con ese nombre.');
+    }
+
+    const product = await this.productRepository.save(this.productRepository.create({
+      nombre,
+      category: ProductCategory.INSUMO_ADICIONAL,
+      unidad
+    }));
+    return this.toInventorySupply(product);
+  }
+
+  async updateSupply(id: number, dto: UpdateInventorySupplyDto): Promise<InventorySupply> {
+    const product = await this.productRepository.findOne({
+      where: { id, category: ProductCategory.INSUMO_ADICIONAL }
+    });
+    if (!product) {
+      throw new NotFoundException(`Insumo ${id} no encontrado.`);
+    }
+
+    if (dto.nombre !== undefined) {
+      const nombre = this.requireText(dto.nombre, 'El nombre del insumo es obligatorio.');
+      const duplicate = await this.productRepository.findOne({
+        where: { nombre, category: ProductCategory.INSUMO_ADICIONAL }
+      });
+      if (duplicate && duplicate.id !== id) {
+        throw new ConflictException('Ya existe un insumo con ese nombre.');
+      }
+      product.nombre = nombre;
+    }
+    if (dto.unidad !== undefined) {
+      product.unidad = this.requireText(dto.unidad, 'La unidad del insumo es obligatoria.');
+    }
+    if (dto.activo !== undefined) {
+      product.activo = dto.activo;
+    }
+
+    return this.toInventorySupply(await this.productRepository.save(product));
+  }
+
+  findAll(from?: string, to?: string): Promise<Inventory[]> {
+    const query = this.inventoryRepository
+      .createQueryBuilder('inventory')
+      .leftJoinAndSelect('inventory.rollLines', 'rollLine')
+      .leftJoinAndSelect('inventory.supplyLines', 'supplyLine')
+      .orderBy('inventory.fecha', 'DESC')
+      .addOrderBy('inventory.id', 'DESC');
+
+    if (from) {
+      query.andWhere('inventory.fecha >= :from', { from });
+    }
+    if (to) {
+      query.andWhere('inventory.fecha <= :to', { to });
+    }
+
+    return query.getMany();
+  }
+
+  async findOne(id: number): Promise<Inventory> {
+    const inventory = await this.inventoryRepository.findOne({
+      where: { id },
+      relations: { rollLines: true, supplyLines: true }
+    });
+    if (!inventory) {
+      throw new NotFoundException(`Inventario ${id} no encontrado.`);
+    }
+
+    return inventory;
+  }
+
+  async findReport(id: number) {
+    const inventory = await this.findOne(id);
+    const rollTotals = new Map<number, {
+      rollId: number;
+      category: InventoryRollCategory;
+      nombre: string;
+      anchoCm: number;
+      details: { weightKg: number; quantity: number; totalKg: number }[];
+      totalKg: number;
+    }>();
+
+    const catalogRolls = await this.productRepository.find({
+      where: { category: ProductCategory.ROLLO },
+      order: { nombre: 'ASC', anchoCm: 'ASC' }
+    });
+    for (const roll of catalogRolls) {
+      if (roll.anchoCm === null || roll.anchoCm === undefined || !roll.rollCategory) {
+        throw new Error(`Rollo ${roll.id} no tiene ancho o grupo configurado.`);
+      }
+      rollTotals.set(roll.id, {
+        rollId: roll.id,
+        category: roll.rollCategory,
+        nombre: roll.nombre,
+        anchoCm: roll.anchoCm,
+        details: [],
+        totalKg: 0
+      });
+    }
+
+    for (const line of inventory.rollLines) {
+      const lineTotal = this.roundToThree(line.weightKg * line.quantity);
+      const summary = rollTotals.get(line.rollId) ?? {
+        rollId: line.rollId,
+        category: line.rollCategory,
+        nombre: line.rollName,
+        anchoCm: line.rollWidthCm,
+        details: [],
+        totalKg: 0
+      };
+      summary.category = line.rollCategory;
+      summary.nombre = line.rollName;
+      summary.anchoCm = line.rollWidthCm;
+      summary.details.push({
+        weightKg: line.weightKg,
+        quantity: line.quantity,
+        totalKg: lineTotal
+      });
+      summary.totalKg = this.roundToThree(summary.totalKg + lineTotal);
+      rollTotals.set(line.rollId, summary);
+    }
+
+    return {
+      ...inventory,
+      rollCategories: INVENTORY_ROLL_CATEGORIES.map((category) => {
+        const rolls = [...rollTotals.values()]
+          .filter((roll) => roll.category === category)
+          .sort((a, b) => a.nombre.localeCompare(b.nombre) || a.anchoCm - b.anchoCm);
+        return {
+          category,
+          rolls,
+          totalKg: this.roundToThree(rolls.reduce((total, item) => total + item.totalKg, 0))
+        };
+      }),
+      rollTotals: [...rollTotals.values()].sort((a, b) =>
+        INVENTORY_ROLL_CATEGORIES.indexOf(a.category) - INVENTORY_ROLL_CATEGORIES.indexOf(b.category) ||
+        a.nombre.localeCompare(b.nombre) ||
+        a.anchoCm - b.anchoCm
+      ),
+      totalRollKg: this.roundToThree(
+        [...rollTotals.values()].reduce((total, item) => total + item.totalKg, 0)
+      )
+    };
+  }
+
+  async create(dto: CreateInventoryDto, actor: InventoryActor): Promise<Inventory> {
+    const rollLines = dto.rollLines ?? [];
+    const supplyLines = dto.supplyLines ?? [];
+    this.requireInventoryLines(rollLines, supplyLines);
+
+    const id = await this.dataSource.transaction(async (manager) => {
+      const products = manager.getRepository(Product);
+      const rolls = await this.loadRolls(products, rollLines, new Set());
+      const supplies = await this.loadSupplies(products, supplyLines, new Set());
+      const inventory = await manager.getRepository(Inventory).save(
+        manager.getRepository(Inventory).create({
+          fecha: dto.fecha,
+          createdByUserId: actor.id,
+          createdByUsername: actor.username
+        })
+      );
+      await this.saveRollLines(manager.getRepository(InventoryRollLine), inventory.id, rollLines, rolls);
+      await this.saveSupplyLines(manager.getRepository(InventorySupplyLine), inventory.id, supplyLines, supplies);
+      return inventory.id;
+    });
+
+    return this.findOne(id);
+  }
+
+  async update(id: number, dto: UpdateInventoryDto): Promise<Inventory> {
+    await this.dataSource.transaction(async (manager) => {
+      const inventoryRepository = manager.getRepository(Inventory);
+      const inventory = await inventoryRepository.findOne({
+        where: { id },
+        relations: { rollLines: true, supplyLines: true }
+      });
+      if (!inventory) {
+        throw new NotFoundException(`Inventario ${id} no encontrado.`);
+      }
+
+      const rollLines = dto.rollLines ?? inventory.rollLines.map((line) => ({
+        rollId: line.rollId,
+        weightKg: line.weightKg,
+        quantity: line.quantity
+      }));
+      const supplyLines = dto.supplyLines ?? inventory.supplyLines.map((line) => ({
+        supplyId: line.supplyId,
+        quantity: line.quantity
+      }));
+      this.requireInventoryLines(rollLines, supplyLines);
+
+      const existingRollIds = new Set(inventory.rollLines.map((line) => line.rollId));
+      const existingSupplyIds = new Set(inventory.supplyLines.map((line) => line.supplyId));
+      const products = manager.getRepository(Product);
+      const rolls = await this.loadRolls(
+        products,
+        rollLines,
+        existingRollIds
+      );
+      const supplies = await this.loadSupplies(
+        products,
+        supplyLines,
+        existingSupplyIds
+      );
+
+      if (dto.fecha !== undefined) {
+        inventory.fecha = dto.fecha;
+        await inventoryRepository.save(inventory);
+      }
+      if (dto.rollLines !== undefined) {
+        const lineRepository = manager.getRepository(InventoryRollLine);
+        await lineRepository.delete({ inventoryId: id });
+        await this.saveRollLines(lineRepository, id, rollLines, rolls, inventory.rollLines);
+      }
+      if (dto.supplyLines !== undefined) {
+        const lineRepository = manager.getRepository(InventorySupplyLine);
+        await lineRepository.delete({ inventoryId: id });
+        await this.saveSupplyLines(lineRepository, id, supplyLines, supplies, inventory.supplyLines);
+      }
+    });
+
+    return this.findOne(id);
+  }
+
+  private async loadRolls(
+    repository: Repository<Product>,
+    lines: InventoryRollLineDto[],
+    allowedInactiveIds: Set<number>
+  ): Promise<Map<number, Product>> {
+    const ids = [...new Set(lines.map((line) => line.rollId))];
+    const items = ids.length ? await repository.find({ where: { id: In(ids) } }) : [];
+    const byId = new Map(items.map((item) => [item.id, item]));
+    if (items.length !== ids.length || items.some((item) =>
+      item.category !== ProductCategory.ROLLO ||
+      item.anchoCm === null ||
+      item.anchoCm === undefined ||
+      !item.rollCategory ||
+      !item.activo && !allowedInactiveIds.has(item.id)
+    )) {
+      throw new BadRequestException('Selecciona rollos activos del catálogo.');
+    }
+    return byId;
+  }
+
+  private async loadSupplies(
+    repository: Repository<Product>,
+    lines: InventorySupplyLineDto[],
+    allowedInactiveIds: Set<number>
+  ): Promise<Map<number, Product>> {
+    const ids = [...new Set(lines.map((line) => line.supplyId))];
+    const items = ids.length ? await repository.find({ where: { id: In(ids) } }) : [];
+    const byId = new Map(items.map((item) => [item.id, item]));
+    if (items.length !== ids.length || items.some((item) =>
+      item.category !== ProductCategory.INSUMO_ADICIONAL ||
+      !item.unidad ||
+      !item.activo && !allowedInactiveIds.has(item.id)
+    )) {
+      throw new BadRequestException('Selecciona insumos activos del catálogo.');
+    }
+    return byId;
+  }
+
+  private async saveRollLines(
+    repository: Repository<InventoryRollLine>,
+    inventoryId: number,
+    lines: InventoryRollLineDto[],
+    rolls: Map<number, Product>,
+    existingLines: InventoryRollLine[] = []
+  ): Promise<void> {
+    if (!lines.length) {
+      return;
+    }
+    await repository.save(lines.map((line) => {
+      const roll = rolls.get(line.rollId);
+      if (!roll) {
+        throw new BadRequestException('El rollo seleccionado no existe.');
+      }
+      if (roll.anchoCm === null || roll.anchoCm === undefined || !roll.rollCategory) {
+        throw new BadRequestException('El rollo seleccionado no tiene ancho o grupo configurado.');
+      }
+      const previous = existingLines.find((item) =>
+        item.rollId === line.rollId &&
+        Number(item.weightKg) === Number(line.weightKg) &&
+        item.quantity === line.quantity
+      );
+      return repository.create({
+        inventoryId,
+        rollId: roll.id,
+        rollName: previous?.rollName ?? roll.nombre,
+        rollWidthCm: previous?.rollWidthCm ?? roll.anchoCm,
+        rollCategory: previous?.rollCategory ?? roll.rollCategory,
+        weightKg: line.weightKg,
+        quantity: line.quantity
+      });
+    }));
+  }
+
+  private async saveSupplyLines(
+    repository: Repository<InventorySupplyLine>,
+    inventoryId: number,
+    lines: InventorySupplyLineDto[],
+    supplies: Map<number, Product>,
+    existingLines: InventorySupplyLine[] = []
+  ): Promise<void> {
+    if (!lines.length) {
+      return;
+    }
+    await repository.save(lines.map((line) => {
+      const supply = supplies.get(line.supplyId);
+      if (!supply) {
+        throw new BadRequestException('El insumo seleccionado no existe.');
+      }
+      if (!supply.unidad) {
+        throw new BadRequestException('El insumo seleccionado no tiene unidad configurada.');
+      }
+      const previous = existingLines.find((item) =>
+        item.supplyId === line.supplyId &&
+        Number(item.quantity) === Number(line.quantity)
+      );
+      return repository.create({
+        inventoryId,
+        supplyId: supply.id,
+        supplyName: previous?.supplyName ?? supply.nombre,
+        unit: previous?.unit ?? supply.unidad,
+        quantity: line.quantity
+      });
+    }));
+  }
+
+  private requireInventoryLines(
+    rollLines: InventoryRollLineDto[],
+    supplyLines: InventorySupplyLineDto[]
+  ): void {
+    if (!rollLines.length && !supplyLines.length) {
+      throw new BadRequestException('Agrega al menos un rollo o un insumo al inventario.');
+    }
+  }
+
+  private toInventoryRoll(product: Product): InventoryRoll {
+    if (product.anchoCm === null || product.anchoCm === undefined || !product.rollCategory) {
+      throw new Error(`Rollo ${product.id} no tiene ancho o grupo configurado.`);
+    }
+
+    return {
+      id: product.id,
+      nombre: product.nombre,
+      anchoCm: product.anchoCm,
+      category: product.rollCategory,
+      activo: product.activo
+    };
+  }
+
+  private toInventorySupply(product: Product): InventorySupply {
+    if (!product.unidad) {
+      throw new Error(`Insumo ${product.id} no tiene unidad configurada.`);
+    }
+
+    return {
+      id: product.id,
+      nombre: product.nombre,
+      unidad: product.unidad,
+      activo: product.activo
+    };
+  }
+
+  private requireText(value: string, message: string): string {
+    const text = value?.trim();
+    if (!text) {
+      throw new BadRequestException(message);
+    }
+    return text;
+  }
+
+  private roundToThree(value: number): number {
+    return Number(value.toFixed(3));
+  }
+}
