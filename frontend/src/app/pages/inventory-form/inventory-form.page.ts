@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { IonicModule } from '@ionic/angular/lazy';
 import { forkJoin } from 'rxjs';
+import Swal from 'sweetalert2';
 import {
   CategoriaRolloInventario,
   CATEGORIAS_ROLLO_INVENTARIO,
@@ -200,17 +201,41 @@ export class InventoryFormPage implements OnInit {
     };
 
     this.isSubmitting = true;
-    const request = this.inventoryId
-      ? this.apiService.updateInventory(this.inventoryId, payload)
+    const inventoryId = this.inventoryId;
+    const isEditing = inventoryId !== null;
+    const request = inventoryId !== null
+      ? this.apiService.updateInventory(inventoryId, payload)
       : this.apiService.createInventory(payload);
+    void Swal.fire({
+      title: isEditing ? 'Actualizando inventario' : 'Guardando inventario',
+      text: isEditing ? 'Estamos aplicando los cambios.' : 'Estamos guardando el nuevo conteo.',
+      allowOutsideClick: false,
+      allowEscapeKey: false,
+      didOpen: () => Swal.showLoading()
+    });
     request.subscribe({
       next: () => {
         this.isSubmitting = false;
-        void this.router.navigateByUrl('/inventario');
+        void Swal.fire({
+          icon: 'success',
+          title: isEditing ? 'Inventario actualizado' : 'Inventario guardado',
+          text: isEditing
+            ? 'Los cambios del inventario se actualizaron correctamente.'
+            : 'El nuevo inventario se guardó correctamente.',
+          timer: 1600,
+          timerProgressBar: true,
+          showConfirmButton: false
+        }).then(() => this.router.navigateByUrl('/inventario'));
       },
       error: (error: HttpErrorResponse) => {
         this.isSubmitting = false;
         this.statusMessage = this.errorMessage(error);
+        void Swal.fire({
+          icon: 'error',
+          title: isEditing ? 'No se pudo actualizar' : 'No se pudo guardar',
+          text: this.statusMessage,
+          confirmButtonText: 'Entendido'
+        });
       }
     });
   }

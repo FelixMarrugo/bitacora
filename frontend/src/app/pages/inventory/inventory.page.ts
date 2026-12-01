@@ -4,6 +4,7 @@ import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { IonicModule } from '@ionic/angular/lazy';
+import Swal from 'sweetalert2';
 import {
   CategoriaRolloInventario,
   CATEGORIAS_ROLLO_INVENTARIO,
@@ -24,6 +25,7 @@ export class InventoryPage implements OnInit {
   to = '';
   isLoading = true;
   statusMessage = '';
+  expandedInventoryIds = new Set<number>();
 
   constructor(private readonly apiService: ApiService) {}
 
@@ -58,6 +60,19 @@ export class InventoryPage implements OnInit {
     );
   }
 
+  totalRollQuantity(inventory: Inventario): number {
+    return inventory.rollLines.reduce((total, line) => total + Number(line.quantity), 0);
+  }
+
+  totalRollQuantityForCategory(
+    inventory: Inventario,
+    category: CategoriaRolloInventario
+  ): number {
+    return inventory.rollLines
+      .filter((line) => line.rollCategory === category)
+      .reduce((total, line) => total + Number(line.quantity), 0);
+  }
+
   totalRollKgForCategory(
     inventory: Inventario,
     category: CategoriaRolloInventario
@@ -68,6 +83,20 @@ export class InventoryPage implements OnInit {
         (total, line) => total + Number(line.weightKg) * Number(line.quantity),
         0
       );
+  }
+
+  toggleSummary(inventoryId: number): void {
+    const expandedIds = new Set(this.expandedInventoryIds);
+    if (expandedIds.has(inventoryId)) {
+      expandedIds.delete(inventoryId);
+    } else {
+      expandedIds.add(inventoryId);
+    }
+    this.expandedInventoryIds = expandedIds;
+  }
+
+  isSummaryExpanded(inventoryId: number): boolean {
+    return this.expandedInventoryIds.has(inventoryId);
   }
 
   private errorMessage(error: HttpErrorResponse): string {
