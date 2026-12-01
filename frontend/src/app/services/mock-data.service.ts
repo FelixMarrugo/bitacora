@@ -148,7 +148,7 @@ export class MockDataService {
 
   updateProduct(
     id: number,
-    changes: Partial<Pick<CatalogoItem, 'nombre' | 'anchoCm' | 'rollCategory' | 'unidad' | 'activo'>>
+    changes: Partial<Pick<CatalogoItem, 'nombre' | 'category' | 'anchoCm' | 'rollCategory' | 'unidad' | 'activo'>>
   ): Observable<CatalogoItem> {
     const products = this.readCatalog(this.productStorageKey) ?? [];
     const index = products.findIndex((item) => item.id === id);
@@ -158,12 +158,35 @@ export class MockDataService {
 
     const current = products[index];
     const nombre = changes.nombre?.trim() ?? current.nombre;
-    const anchoCm = changes.anchoCm ?? current.anchoCm;
+    const category = changes.category ?? current.category;
+    const categoryChanged = category !== current.category;
+    const anchoCm = category === ProductCategory.ROLLO
+      ? changes.anchoCm ?? (categoryChanged ? undefined : current.anchoCm)
+      : null;
+    const rollCategory = category === ProductCategory.ROLLO
+      ? changes.rollCategory ?? (categoryChanged ? undefined : current.rollCategory)
+      : null;
+    const unidad = category === ProductCategory.INSUMO_ADICIONAL
+      ? changes.unidad?.trim() ?? (categoryChanged ? undefined : current.unidad)
+      : null;
+    if (category === ProductCategory.ROLLO && (
+      !Number.isInteger(anchoCm) ||
+      Number(anchoCm) < 1 ||
+      Number(anchoCm) > 999 ||
+      !rollCategory
+    )) {
+      return throwError(() => new Error('El rollo requiere un ancho y un grupo válidos.'));
+    }
+    if (category === ProductCategory.INSUMO_ADICIONAL && (
+      !unidad || unidad.length > 30
+    )) {
+      return throwError(() => new Error('El insumo requiere una unidad de hasta 30 caracteres.'));
+    }
     if (products.some((item) =>
       item.id !== id &&
-      item.category === current.category &&
+      item.category === category &&
       item.nombre.toLocaleLowerCase() === nombre.toLocaleLowerCase() &&
-      (current.category !== ProductCategory.ROLLO || item.anchoCm === anchoCm)
+      (category !== ProductCategory.ROLLO || item.anchoCm === anchoCm)
     )) {
       return throwError(() => new Error('Ya existe un producto con ese nombre y categoría.'));
     }
@@ -172,6 +195,10 @@ export class MockDataService {
       ...current,
       ...changes,
       nombre,
+      category,
+      anchoCm,
+      rollCategory,
+      unidad,
       ...(changes.activo !== undefined && { activo: changes.activo })
     };
     this.saveCatalog(this.productStorageKey, products);

@@ -50,6 +50,10 @@ export class UpdateCatalogItemDto {
   nombre?: string;
 
   @IsOptional()
+  @IsEnum(ProductCategory)
+  category?: ProductCategory;
+
+  @IsOptional()
   @IsInt()
   @Min(1)
   @Max(999)

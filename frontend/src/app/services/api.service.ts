@@ -121,7 +121,7 @@ export class ApiService {
 
   updateProduct(
     id: number,
-    changes: Partial<Pick<CatalogoItem, 'nombre' | 'anchoCm' | 'rollCategory' | 'unidad' | 'activo'>>
+    changes: Partial<Pick<CatalogoItem, 'nombre' | 'category' | 'anchoCm' | 'rollCategory' | 'unidad' | 'activo'>>
   ) {
     if (environment.useMockData) {
       return this.mockDataService.updateProduct(id, changes);

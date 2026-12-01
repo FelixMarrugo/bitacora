@@ -108,16 +108,19 @@ export class CatalogsService {
 
     const nombre = dto.nombre === undefined ? product.nombre : dto.nombre.trim();
     this.validateName(nombre);
-    const details = this.getProductDetails(product.category, {
-      anchoCm: dto.anchoCm ?? product.anchoCm ?? undefined,
-      rollCategory: dto.rollCategory ?? product.rollCategory ?? undefined,
-      unidad: dto.unidad ?? product.unidad ?? undefined
+    const category = dto.category ?? product.category;
+    const categoryChanged = category !== product.category;
+    const details = this.getProductDetails(category, {
+      anchoCm: dto.anchoCm ?? (categoryChanged ? undefined : product.anchoCm ?? undefined),
+      rollCategory: dto.rollCategory ?? (categoryChanged ? undefined : product.rollCategory ?? undefined),
+      unidad: dto.unidad ?? (categoryChanged ? undefined : product.unidad ?? undefined)
     });
-    await this.ensureUniqueProduct(product.category, nombre, details.anchoCm, id);
+    await this.ensureUniqueProduct(category, nombre, details.anchoCm, id);
 
     if (dto.nombre !== undefined) {
       product.nombre = nombre;
     }
+    product.category = category;
     product.anchoCm = details.anchoCm;
     product.rollCategory = details.rollCategory;
     product.unidad = details.unidad;

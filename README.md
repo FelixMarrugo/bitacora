@@ -11,7 +11,7 @@ Aplicación full-stack para registrar recepciones de mercancía, consultar órde
 - Administración de usuarios con tabla, registro, edición, activación/desactivación y eliminación de cuentas.
 - Dashboard con métricas del mes: total de entradas, entradas pendientes e ingresadas al ERP, con filtro por fecha.
 - Tabla de entradas con filtro por rango de fechas y acceso al mes actual.
-- Catálogo unificado de productos, clasificados como materia prima, rollos o insumos adicionales; proveedores (NIT y razón social) se administran por separado.
+- Catálogo unificado de productos, clasificados como materia prima, rollos o insumos adicionales, con opción de cambiar la categoría y sus detalles; proveedores (NIT y razón social) se administran por separado.
 - Búsqueda de proveedores por NIT o razón social al registrar y editar una entrada.
 - Registro de recepciones con un proveedor seleccionado y múltiples productos, cada uno con cantidad positiva de hasta tres decimales.
 - Edición de entradas desde una página dedicada; al guardar, confirma el cambio y vuelve al dashboard.

@@ -88,4 +88,34 @@ describe('MockDataService catalogs and product lines', () => {
       razonSocial: 'Proveedor anterior'
     }));
   });
+
+  it('changes product categories and clears details from the previous category', async () => {
+    const product = await firstValueFrom(service.createProduct({
+      nombre: 'Producto para reclasificar',
+      category: ProductCategory.MATERIA_PRIMA
+    }));
+
+    const roll = await firstValueFrom(service.updateProduct(product.id, {
+      category: ProductCategory.ROLLO,
+      anchoCm: 26,
+      rollCategory: CategoriaRolloInventario.PAN_MASA
+    }));
+    expect(roll).toEqual(jasmine.objectContaining({
+      category: ProductCategory.ROLLO,
+      anchoCm: 26,
+      rollCategory: CategoriaRolloInventario.PAN_MASA,
+      unidad: null
+    }));
+
+    const supply = await firstValueFrom(service.updateProduct(product.id, {
+      category: ProductCategory.INSUMO_ADICIONAL,
+      unidad: 'paquete'
+    }));
+    expect(supply).toEqual(jasmine.objectContaining({
+      category: ProductCategory.INSUMO_ADICIONAL,
+      anchoCm: null,
+      rollCategory: null,
+      unidad: 'paquete'
+    }));
+  });
 });
