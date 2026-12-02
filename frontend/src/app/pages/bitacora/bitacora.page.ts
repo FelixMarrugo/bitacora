@@ -257,7 +257,7 @@ export class BitacoraPage implements OnInit {
           timer: 1500,
           timerProgressBar: true,
           showConfirmButton: false
-        }).then(() => this.router.navigateByUrl('/dashboard'));
+        }).then(() => this.router.navigateByUrl('/entradas'));
       },
       error: () => {
         this.isSubmitting = false;

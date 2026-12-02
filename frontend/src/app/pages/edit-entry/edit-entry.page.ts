@@ -315,7 +315,7 @@ export class EditEntryPage implements OnInit {
           timer: 1500,
           timerProgressBar: true,
           showConfirmButton: false
-        }).then(() => this.router.navigateByUrl('/dashboard'));
+        }).then(() => this.router.navigateByUrl('/entradas'));
       },
       error: () => {
         this.isSaving = false;
@@ -331,6 +331,6 @@ export class EditEntryPage implements OnInit {
   }
 
   cancel(): void {
-    this.router.navigateByUrl('/dashboard');
+    this.router.navigateByUrl('/entradas');
   }
 }

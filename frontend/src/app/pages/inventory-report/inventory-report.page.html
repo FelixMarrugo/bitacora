@@ -1,50 +1,50 @@
 <ion-content>
   <main class="mx-auto grid w-full max-w-screen-xl gap-6 p-4 sm:p-6 lg:p-8">
     <header class="grid gap-2">
-      <a class="w-fit text-sm font-semibold text-sky-700 no-underline hover:underline" routerLink="/inventario">← Volver a inventarios</a>
-      <p class="text-sm font-semibold text-sky-700">Control de existencias</p>
-      <h1 class="text-3xl font-bold tracking-tight text-slate-900">Reporte de inventario</h1>
-      <p class="text-sm text-slate-500">Detalle por rollo, cálculo de kilos y resumen de insumos.</p>
+      <a class="w-fit text-sm font-semibold text-sky-700 no-underline hover:underline dark:text-sky-300" routerLink="/inventario">← Volver a inventarios</a>
+      <p class="text-sm font-semibold text-sky-700 dark:text-sky-300">Control de existencias</p>
+      <h1 class="text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100">Reporte de inventario</h1>
+      <p class="text-sm text-slate-500 dark:text-slate-400">Detalle por rollo, cálculo de kilos y resumen de insumos.</p>
     </header>
 
-    <section *ngIf="isLoading" class="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">Generando reporte...</section>
-    <p *ngIf="statusMessage" class="rounded-lg bg-rose-50 px-4 py-3 text-sm text-rose-700" role="alert">{{ statusMessage }}</p>
+    <section *ngIf="isLoading" class="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400">Generando reporte...</section>
+    <p *ngIf="statusMessage" class="rounded-lg bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:bg-rose-950/40 dark:text-rose-200" role="alert">{{ statusMessage }}</p>
 
     <ng-container *ngIf="report as inventory">
-      <section class="grid gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:grid-cols-3">
+      <section class="grid gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-800 sm:grid-cols-3">
         <div>
-          <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Fecha del inventario</p>
-          <p class="mt-1 font-semibold text-slate-900">{{ inventory.fecha | date:'dd/MM/yyyy':'UTC' }}</p>
+          <p class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Fecha del inventario</p>
+          <p class="mt-1 font-semibold text-slate-900 dark:text-slate-100">{{ inventory.fecha | date:'dd/MM/yyyy':'UTC' }}</p>
         </div>
         <div>
-          <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Realizado por</p>
-          <p class="mt-1 font-semibold text-slate-900">{{ inventory.createdByUsername }}</p>
+          <p class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Realizado por</p>
+          <p class="mt-1 font-semibold text-slate-900 dark:text-slate-100">{{ inventory.createdByUsername }}</p>
         </div>
         <div>
-          <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Total acumulado de rollos</p>
-          <p class="mt-1 text-xl font-bold text-sky-800">{{ inventory.totalRollKg | number:'1.0-3' }} kg</p>
+          <p class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Total acumulado de rollos</p>
+          <p class="mt-1 text-xl font-bold text-sky-800 dark:text-sky-300">{{ inventory.totalRollKg | number:'1.0-3' }} kg</p>
         </div>
       </section>
 
       <section class="grid gap-2">
-        <h2 class="text-lg font-semibold text-slate-900">Resultados por categoría</h2>
-        <p class="text-sm text-slate-500">Haz clic en cualquier producto para desplegar el detalle de las entradas y el cálculo de la multiplicación.</p>
+        <h2 class="text-lg font-semibold text-slate-900 dark:text-slate-100">Resultados por categoría</h2>
+        <p class="text-sm text-slate-500 dark:text-slate-400">Haz clic en cualquier producto para desplegar el detalle de las entradas y el cálculo de la multiplicación.</p>
       </section>
 
-      <section *ngFor="let category of inventory.rollCategories" class="grid gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <section *ngFor="let category of inventory.rollCategories" class="grid gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-800">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h3 class="text-lg font-semibold text-slate-900">{{ category.category }}</h3>
-            <p class="mt-1 text-sm text-slate-500">{{ category.rolls.length }} productos en esta categoría</p>
+            <h3 class="text-lg font-semibold text-slate-900 dark:text-slate-100">{{ category.category }}</h3>
+            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">{{ category.rolls.length }} productos en esta categoría</p>
           </div>
           <div class="text-right">
-            <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Subtotal categoría</p>
-            <p class="text-lg font-bold text-sky-800">{{ category.totalKg | number:'1.0-3' }} kg</p>
+            <p class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Subtotal categoría</p>
+            <p class="text-lg font-bold text-sky-800 dark:text-sky-300">{{ category.totalKg | number:'1.0-3' }} kg</p>
           </div>
         </div>
         <div class="overflow-x-auto">
-          <table class="w-full min-w-[640px] text-left text-sm text-slate-600">
-            <thead class="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-600">
+          <table class="w-full min-w-[640px] text-left text-sm text-slate-600 dark:text-slate-200">
+            <thead class="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300">
               <tr>
                 <th class="px-3 py-3" scope="col">Producto</th>
                 <th class="px-3 py-3 text-right" scope="col">Cantidad de rollos</th>
@@ -52,41 +52,40 @@
                 <th class="px-3 py-3 text-center" scope="col">Detalle</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-slate-100">
+            <tbody class="divide-y divide-slate-100 dark:divide-slate-700">
               <tr *ngIf="category.rolls.length === 0">
-                <td colspan="4" class="px-3 py-8 text-center text-slate-500">No hay productos registrados en esta categoría.</td>
+                <td colspan="4" class="px-3 py-8 text-center text-slate-500 dark:text-slate-400">No hay productos registrados en esta categoría.</td>
               </tr>
               <ng-container *ngFor="let roll of category.rolls; let rollIndex = index">
                 <!-- Fila principal del producto -->
                 <tr
-                  class="cursor-pointer transition-colors hover:bg-sky-50/70"
-                  [class.bg-slate-50]="rollIndex % 2 === 1"
-                  [class.bg-white]="rollIndex % 2 === 0"
+                  class="cursor-pointer transition-colors hover:bg-sky-50/70 dark:hover:bg-slate-700"
+                  [ngClass]="rollIndex % 2 === 1 ? 'bg-slate-50 dark:bg-slate-800' : 'bg-white dark:bg-slate-900'"
                   (click)="toggleRoll(roll.rollId)"
                 >
-                  <th class="px-3 py-3.5 text-left font-semibold text-slate-900" scope="row">
+                  <th class="px-3 py-3.5 text-left font-semibold text-slate-900 dark:text-slate-100" scope="row">
                     <div class="flex items-center gap-2">
                       <span>{{ roll.nombre }} {{ roll.anchoCm }} cm</span>
-                      <span *ngIf="roll.details.length > 1" class="rounded-full bg-sky-100 px-2 py-0.5 text-xs font-medium text-sky-800">
+                      <span *ngIf="roll.details.length > 1" class="rounded-full bg-sky-100 px-2 py-0.5 text-xs font-medium text-sky-800 dark:bg-sky-950 dark:text-sky-200">
                         {{ roll.details.length }} entradas
                       </span>
                     </div>
                   </th>
-                  <td class="px-3 py-3.5 text-right font-medium text-slate-800">
+                  <td class="px-3 py-3.5 text-right font-medium text-slate-800 dark:text-slate-200">
                     <ng-container *ngIf="roll.details.length > 0; else noRollCount">
                       {{ totalQuantity(roll) }} {{ totalQuantity(roll) === 1 ? 'rollo' : 'rollos' }}
                     </ng-container>
                     <ng-template #noRollCount>
-                      <span class="text-slate-400 font-normal">Sin conteo</span>
+                      <span class="font-normal text-slate-400 dark:text-slate-400">Sin conteo</span>
                     </ng-template>
                   </td>
-                  <td class="px-3 py-3.5 text-right font-bold text-slate-900">
+                  <td class="px-3 py-3.5 text-right font-bold text-slate-900 dark:text-slate-100">
                     {{ roll.totalKg | number:'1.0-3' }} kg
                   </td>
                   <td class="px-3 py-3.5 text-center">
                     <button
                       type="button"
-                      class="inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold text-sky-700 hover:bg-sky-100/80 transition-colors"
+                      class="inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold text-sky-700 transition-colors hover:bg-sky-100/80 dark:text-sky-300 dark:hover:bg-slate-700"
                     >
                       <span>{{ isRollExpanded(roll.rollId) ? 'Ocultar' : 'Ver detalle' }}</span>
                       <span class="transition-transform duration-200" [class.rotate-180]="isRollExpanded(roll.rollId)">▼</span>
@@ -95,45 +94,45 @@
                 </tr>
 
                 <!-- Fila desplegable con el detalle y la multiplicación -->
-                <tr *ngIf="isRollExpanded(roll.rollId)" [class]="rollIndex % 2 === 1 ? 'bg-slate-50/70' : 'bg-white'">
+                <tr *ngIf="isRollExpanded(roll.rollId)" [ngClass]="rollIndex % 2 === 1 ? 'bg-slate-50/70 dark:bg-slate-800' : 'bg-white dark:bg-slate-900'">
                   <td colspan="4" class="px-4 py-3">
-                    <div class="rounded-lg border border-slate-200 bg-slate-50/90 p-4 shadow-sm">
-                      <div class="flex items-center justify-between border-b border-slate-200/80 pb-2 mb-3">
-                        <span class="text-xs font-bold uppercase tracking-wide text-slate-700">
+                    <div class="rounded-lg border border-slate-200 bg-slate-50/90 p-4 shadow-sm dark:border-slate-600 dark:bg-slate-800">
+                      <div class="mb-3 flex items-center justify-between border-b border-slate-200/80 pb-2 dark:border-slate-600">
+                        <span class="text-xs font-bold uppercase tracking-wide text-slate-700 dark:text-slate-200">
                           Detalle de entradas y multiplicación — {{ roll.nombre }} {{ roll.anchoCm }} cm
                         </span>
-                        <span class="text-xs text-slate-500 font-medium">
+                        <span class="text-xs font-medium text-slate-500 dark:text-slate-400">
                           {{ roll.details.length }} {{ roll.details.length === 1 ? 'entrada' : 'entradas' }}
                         </span>
                       </div>
 
-                      <div *ngIf="roll.details.length === 0" class="text-sm text-slate-500 italic py-1">
+                      <div *ngIf="roll.details.length === 0" class="py-1 text-sm italic text-slate-500 dark:text-slate-400">
                         Sin conteo registrado para este rollo.
                       </div>
 
                       <div *ngIf="roll.details.length > 0" class="grid gap-2">
                         <div
                           *ngFor="let detail of roll.details; let i = index"
-                          class="flex flex-wrap items-center justify-between gap-3 rounded-md bg-white px-3.5 py-2.5 text-sm border border-slate-200/60 shadow-2xs"
+                          class="flex flex-wrap items-center justify-between gap-3 rounded-md border border-slate-200/60 bg-white px-3.5 py-2.5 text-sm shadow-2xs dark:border-slate-600 dark:bg-slate-900"
                         >
                           <div class="flex items-center gap-2">
-                            <span class="inline-flex h-5 w-5 items-center justify-center rounded-full bg-sky-100 text-xs font-bold text-sky-800">{{ i + 1 }}</span>
-                            <span class="text-slate-700 font-medium">Peso: <strong class="text-slate-900">{{ detail.weightKg | number:'1.0-3' }} kg</strong></span>
-                            <span class="text-slate-400 font-bold">×</span>
-                            <span class="text-slate-700 font-medium">Cantidad: <strong class="text-slate-900">{{ detail.quantity }} {{ detail.quantity === 1 ? 'rollo' : 'rollos' }}</strong></span>
+                            <span class="inline-flex h-5 w-5 items-center justify-center rounded-full bg-sky-100 text-xs font-bold text-sky-800 dark:bg-sky-950 dark:text-sky-200">{{ i + 1 }}</span>
+                            <span class="font-medium text-slate-700 dark:text-slate-200">Peso: <strong class="text-slate-900 dark:text-slate-100">{{ detail.weightKg | number:'1.0-3' }} kg</strong></span>
+                            <span class="font-bold text-slate-400 dark:text-slate-500">×</span>
+                            <span class="font-medium text-slate-700 dark:text-slate-200">Cantidad: <strong class="text-slate-900 dark:text-slate-100">{{ detail.quantity }} {{ detail.quantity === 1 ? 'rollo' : 'rollos' }}</strong></span>
                           </div>
                           <div class="flex items-center gap-2 text-right">
-                            <span class="text-xs text-slate-500">Cálculo: {{ detail.weightKg | number:'1.0-3' }} kg × {{ detail.quantity }} =</span>
-                            <span class="font-bold text-sky-900 text-base">{{ detail.totalKg | number:'1.0-3' }} kg</span>
+                            <span class="text-xs text-slate-500 dark:text-slate-400">Cálculo: {{ detail.weightKg | number:'1.0-3' }} kg × {{ detail.quantity }} =</span>
+                            <span class="text-base font-bold text-sky-900 dark:text-sky-300">{{ detail.totalKg | number:'1.0-3' }} kg</span>
                           </div>
                         </div>
                       </div>
 
-                      <div *ngIf="roll.details.length > 1" class="mt-3 flex flex-wrap items-center justify-between border-t border-slate-200/80 pt-2.5 text-xs sm:text-sm">
-                        <span class="font-semibold text-slate-700">
-                          Total rollos (sumatoria): <strong class="text-slate-900">{{ totalQuantity(roll) }} rollos</strong>
+                      <div *ngIf="roll.details.length > 1" class="mt-3 flex flex-wrap items-center justify-between border-t border-slate-200/80 pt-2.5 text-xs sm:text-sm dark:border-slate-600">
+                        <span class="font-semibold text-slate-700 dark:text-slate-200">
+                          Total rollos (sumatoria): <strong class="text-slate-900 dark:text-slate-100">{{ totalQuantity(roll) }} rollos</strong>
                         </span>
-                        <span class="font-bold text-sky-900 text-sm">
+                        <span class="text-sm font-bold text-sky-900 dark:text-sky-300">
                           Total kilos (acumulado): {{ roll.totalKg | number:'1.0-3' }} kg
                         </span>
                       </div>
@@ -142,32 +141,32 @@
                 </tr>
               </ng-container>
             </tbody>
-            <tfoot class="border-t-2 border-slate-200 bg-slate-50">
+            <tfoot class="border-t-2 border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-900">
               <tr>
-                <th class="px-3 py-3 text-left font-bold text-slate-900" scope="row" colspan="2">Subtotal {{ category.category }}</th>
-                <td class="px-3 py-3 text-right font-bold text-slate-900" colspan="2">{{ category.totalKg | number:'1.0-3' }} kg</td>
+                <th class="px-3 py-3 text-left font-bold text-slate-900 dark:text-slate-100" scope="row" colspan="2">Subtotal {{ category.category }}</th>
+                <td class="px-3 py-3 text-right font-bold text-slate-900 dark:text-slate-100" colspan="2">{{ category.totalKg | number:'1.0-3' }} kg</td>
               </tr>
             </tfoot>
           </table>
         </div>
       </section>
 
-      <section class="grid gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <section class="grid gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-800">
         <div>
-          <h2 class="text-lg font-semibold text-slate-900">Insumos contados</h2>
-          <p class="mt-1 text-sm text-slate-500">Las cantidades se agrupan por insumo y su unidad de catálogo.</p>
+          <h2 class="text-lg font-semibold text-slate-900 dark:text-slate-100">Insumos contados</h2>
+          <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Las cantidades se agrupan por insumo y su unidad de catálogo.</p>
         </div>
         <div class="overflow-x-auto">
-          <table class="w-full min-w-[420px] text-left text-sm text-slate-600">
-            <thead class="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-600">
+          <table class="w-full min-w-[420px] text-left text-sm text-slate-600 dark:text-slate-200">
+            <thead class="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300">
               <tr><th class="px-3 py-3" scope="col">Insumo</th><th class="px-3 py-3" scope="col">Unidad</th><th class="px-3 py-3 text-right" scope="col">Cantidad total</th></tr>
             </thead>
-            <tbody class="divide-y divide-slate-100">
-              <tr *ngIf="supplyTotals.length === 0"><td colspan="3" class="px-3 py-8 text-center text-slate-500">Este inventario no contiene insumos adicionales.</td></tr>
+            <tbody class="divide-y divide-slate-100 dark:divide-slate-700">
+              <tr *ngIf="supplyTotals.length === 0"><td colspan="3" class="px-3 py-8 text-center text-slate-500 dark:text-slate-400">Este inventario no contiene insumos adicionales.</td></tr>
               <tr *ngFor="let supply of supplyTotals">
-                <th class="px-3 py-3 text-left font-semibold text-slate-900" scope="row">{{ supply.nombre }}</th>
+                <th class="px-3 py-3 text-left font-semibold text-slate-900 dark:text-slate-100" scope="row">{{ supply.nombre }}</th>
                 <td class="px-3 py-3">{{ supply.unidad }}</td>
-                <td class="px-3 py-3 text-right font-semibold text-slate-900">{{ supply.cantidad | number:'1.0-3' }}</td>
+                <td class="px-3 py-3 text-right font-semibold text-slate-900 dark:text-slate-100">{{ supply.cantidad | number:'1.0-3' }}</td>
               </tr>
             </tbody>
           </table>
@@ -175,7 +174,7 @@
       </section>
 
       <div class="flex flex-wrap justify-end gap-3">
-        <a class="inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-300 px-5 py-2.5 text-sm font-semibold text-slate-700 no-underline hover:bg-slate-50" [routerLink]="['/inventario/editar', inventory.id]">Editar inventario</a>
+        <a class="inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-300 px-5 py-2.5 text-sm font-semibold text-slate-700 no-underline hover:bg-slate-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700" [routerLink]="['/inventario/editar', inventory.id]">Editar inventario</a>
       </div>
     </ng-container>
   </main>

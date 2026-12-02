@@ -13,6 +13,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/dashboard/dashboard.page').then((m) => m.DashboardPage)
   },
   {
+    path: 'entradas',
+    canActivate: [authGuard],
+    loadComponent: () => import('./pages/entries/entries.page').then((m) => m.EntriesPage)
+  },
+  {
     path: 'bitacora',
     canActivate: [authGuard],
     loadComponent: () => import('./pages/bitacora/bitacora.page').then((m) => m.BitacoraPage)

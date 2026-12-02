@@ -7,14 +7,14 @@ Aplicación full-stack para registrar recepciones de mercancía, consultar órde
 ### Frontend
 
 - Inicio de sesión con mensaje de bienvenida y redirección automática.
-- Barra de navegación con acceso a Dashboard, Usuarios, Informes y Catálogos, nombre de usuario y cierre de sesión.
+- Barra de navegación con acceso a Dashboard, Entradas, Usuarios, Informes, Inventario y Catálogos, nombre de usuario y cierre de sesión.
 - Administración de usuarios con tabla, registro, edición, activación/desactivación y eliminación de cuentas.
-- Dashboard con métricas del mes: total de entradas, entradas pendientes e ingresadas al ERP, con filtro por fecha.
-- Tabla de entradas con filtro por rango de fechas y acceso al mes actual.
+- Dashboard interactivo con métricas y gráficos de estado ERP, tendencias mensuales, proveedores, cantidades por producto y detalle de cada entrada; permite cruzar filtros de mes, proveedor y producto, y restablecerlos.
+- Página de Entradas con tabla, búsqueda, filtros por rango de fechas y estado ERP, y acciones para editar o eliminar registros.
 - Catálogo unificado de productos, clasificados como materia prima, rollos o insumos adicionales, con opción de cambiar la categoría y sus detalles; proveedores (NIT y razón social) se administran por separado.
 - Búsqueda de proveedores por NIT o razón social al registrar y editar una entrada.
 - Registro de recepciones con un proveedor seleccionado y múltiples productos, cada uno con cantidad positiva de hasta tres decimales.
-- Edición de entradas desde una página dedicada; al guardar, confirma el cambio y vuelve al dashboard.
+- Edición de entradas desde una página dedicada; al guardar, confirma el cambio y vuelve a Entradas.
 - Eliminación con confirmación antes de ejecutar la acción.
 - Datos de cada entrada: fecha, proveedor, productos y cantidades, hora, orden de compra, estado ERP y observaciones.
 - Mensajes de éxito, error y confirmación con SweetAlert2.
@@ -60,7 +60,8 @@ bitacora/
 │       │   ├── pages/
 │       │   │   ├── bitacora/       # Registro de una entrada con varios productos
 │       │   │   ├── catalogs/       # Administración de proveedores y productos
-│       │   │   ├── dashboard/      # Resumen, filtros y tabla CRUD
+│   │   │   ├── dashboard/      # Resumen analítico y gráficos
+│   │   │   ├── entries/        # Filtros y tabla CRUD de entradas
 │       │   │   ├── edit-entry/     # Edición de una entrada
 │       │   │   ├── login/          # Inicio de sesión
 │       │   │   ├── reports/        # Espacio inicial para informes
@@ -152,7 +153,8 @@ Para que el frontend use el backend, establece `useMockData: false` en el entorn
 | Ruta | Pantalla |
 | --- | --- |
 | `/login` | Inicio de sesión |
-| `/dashboard` | Dashboard y gestión de entradas |
+| `/dashboard` | Resumen analítico y gráficos |
+| `/entradas` | Búsqueda, filtros y gestión de entradas |
 | `/usuarios` | Lista y gestión de usuarios |
 | `/usuarios/nuevo` | Registro de usuario |
 | `/usuarios/editar/:id` | Edición de usuario |
