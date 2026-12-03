@@ -98,6 +98,16 @@
         <div class="flex flex-wrap gap-2 border-t border-slate-100 pt-3 dark:border-slate-700">
           <a class="rounded-lg bg-sky-700 px-3 py-2 text-sm font-semibold text-white no-underline hover:bg-sky-800" [routerLink]="['/inventario', inventory.id, 'reporte']">Ver reporte</a>
           <a class="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700 no-underline hover:bg-slate-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700" [routerLink]="['/inventario/editar', inventory.id]">Editar</a>
+          <button
+            class="inline-flex items-center gap-2 rounded-lg border border-emerald-700 px-3 py-2 text-sm font-semibold text-emerald-800 transition-colors hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-60 dark:text-emerald-300 dark:hover:bg-emerald-950/40"
+            type="button"
+            [disabled]="isExporting(inventory.id)"
+            [attr.aria-label]="'Descargar inventario ' + inventory.id + ' en Excel'"
+            (click)="downloadInventory(inventory)"
+          >
+            <ion-spinner *ngIf="isExporting(inventory.id)" name="crescent" class="h-4 w-4"></ion-spinner>
+            {{ isExporting(inventory.id) ? 'Preparando...' : 'Excel' }}
+          </button>
         </div>
       </article>
     </section>

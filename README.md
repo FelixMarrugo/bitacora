@@ -10,6 +10,7 @@ Aplicación full-stack para registrar recepciones de mercancía, consultar órde
 - Barra de navegación con acceso a Dashboard, Entradas, Usuarios, Informes, Inventario y Catálogos, nombre de usuario y cierre de sesión.
 - Administración de usuarios con tabla, registro, edición, activación/desactivación y eliminación de cuentas.
 - Dashboard interactivo con métricas y gráficos de estado ERP, tendencias mensuales, proveedores, cantidades por producto y detalle de cada entrada; permite cruzar filtros de mes, proveedor y producto, y restablecerlos.
+- Informes exportables a Excel para proveedores y productos; las entradas se pueden filtrar por fechas, proveedor, producto y estado ERP. Los inventarios se descargan por fecha o desde cada tarjeta, con rollos consolidados por producto y kilos.
 - Página de Entradas con tabla, búsqueda, filtros por rango de fechas y estado ERP, y acciones para editar o eliminar registros.
 - Catálogo unificado de productos, clasificados como materia prima, rollos o insumos adicionales, con opción de cambiar la categoría y sus detalles; proveedores (NIT y razón social) se administran por separado.
 - Búsqueda de proveedores por NIT o razón social al registrar y editar una entrada.
@@ -41,7 +42,7 @@ Aplicación full-stack para registrar recepciones de mercancía, consultar órde
 
 | Área | Tecnologías |
 | --- | --- |
-| Frontend | Angular 18, TypeScript, Ionic 9, Tailwind CSS 3.4, RxJS, SweetAlert2 |
+| Frontend | Angular 18, TypeScript, Ionic 9, Tailwind CSS 3.4, RxJS, SweetAlert2, SheetJS (`xlsx`) |
 | Backend | NestJS 12, TypeScript, Passport, JWT, `class-validator` |
 | Base de datos | MySQL, TypeORM, `mysql2` |
 | Comunicación | API REST sobre HTTP/JSON |
@@ -64,7 +65,7 @@ bitacora/
 │   │   │   ├── entries/        # Filtros y tabla CRUD de entradas
 │       │   │   ├── edit-entry/     # Edición de una entrada
 │       │   │   ├── login/          # Inicio de sesión
-│       │   │   ├── reports/        # Espacio inicial para informes
+│       │   │   ├── reports/        # Filtros y exportación de informes Excel
 │       │   │   ├── user-form/      # Alta y edición de usuarios
 │       │   │   └── users/          # Tabla de usuarios
 │       │   └── services/           # API, autenticación y datos mock
@@ -158,7 +159,7 @@ Para que el frontend use el backend, establece `useMockData: false` en el entorn
 | `/usuarios` | Lista y gestión de usuarios |
 | `/usuarios/nuevo` | Registro de usuario |
 | `/usuarios/editar/:id` | Edición de usuario |
-| `/informes` | Espacio inicial para informes |
+| `/informes` | Informes Excel de proveedores, productos, entradas e inventarios |
 | `/catalogos` | Administración de proveedores y productos |
 | `/bitacora` | Registro de una nueva entrada |
 | `/editar/:id` | Edición de una entrada existente |

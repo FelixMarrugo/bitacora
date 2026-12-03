@@ -33,6 +33,7 @@ export interface CatalogoItem {
   rollCategory?: CategoriaRolloInventario | null;
   unidad?: string | null;
   activo: boolean;
+  createdAt?: string | Date;
 }
 
 export function catalogProductLabel(product: CatalogoItem): string {
@@ -51,4 +52,5 @@ export interface ProveedorCatalogoItem {
   nit: string;
   razonSocial: string;
   activo: boolean;
+  createdAt?: string | Date;
 }

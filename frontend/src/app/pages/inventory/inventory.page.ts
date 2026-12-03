@@ -11,6 +11,7 @@ import {
   Inventario
 } from '../../models/inventario.model';
 import { ApiService } from '../../services/api.service';
+import { ExcelExportService } from '../../services/excel-export.service';
 
 @Component({
   selector: 'app-inventory',
@@ -26,8 +27,12 @@ export class InventoryPage implements OnInit {
   isLoading = true;
   statusMessage = '';
   expandedInventoryIds = new Set<number>();
+  exportingInventoryIds = new Set<number>();
 
-  constructor(private readonly apiService: ApiService) {}
+  constructor(
+    private readonly apiService: ApiService,
+    private readonly excelExport: ExcelExportService
+  ) {}
 
   ngOnInit(): void {
     this.loadInventories();
@@ -97,6 +102,40 @@ export class InventoryPage implements OnInit {
 
   isSummaryExpanded(inventoryId: number): boolean {
     return this.expandedInventoryIds.has(inventoryId);
+  }
+
+  isExporting(inventoryId: number): boolean {
+    return this.exportingInventoryIds.has(inventoryId);
+  }
+
+  downloadInventory(inventory: Inventario): void {
+    this.exportingInventoryIds = new Set(this.exportingInventoryIds).add(inventory.id);
+    this.apiService.getInventoryReport(inventory.id).subscribe({
+      next: (report) => {
+        this.excelExport.downloadInventoryReports(
+          [report],
+          `inventario_${report.id}_${report.fecha}`
+        );
+        this.exportingInventoryIds.delete(inventory.id);
+        this.exportingInventoryIds = new Set(this.exportingInventoryIds);
+        Swal.fire({
+          icon: 'success',
+          title: 'Excel descargado',
+          text: `Se descargó la información del inventario #${inventory.id}.`,
+          timer: 1800,
+          showConfirmButton: false
+        });
+      },
+      error: (error: HttpErrorResponse) => {
+        this.exportingInventoryIds.delete(inventory.id);
+        this.exportingInventoryIds = new Set(this.exportingInventoryIds);
+        Swal.fire({
+          icon: 'error',
+          title: 'No se pudo exportar',
+          text: this.errorMessage(error)
+        });
+      }
+    });
   }
 
   private errorMessage(error: HttpErrorResponse): string {
