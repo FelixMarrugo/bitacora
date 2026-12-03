@@ -4,7 +4,7 @@
       <a class="w-fit text-sm font-semibold text-sky-700 no-underline hover:underline dark:text-sky-300" routerLink="/inventario">← Volver a inventarios</a>
       <p class="text-sm font-semibold text-sky-700 dark:text-sky-300">Control de existencias</p>
       <h1 class="text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100">Reporte de inventario</h1>
-      <p class="text-sm text-slate-500 dark:text-slate-400">Detalle por rollo, cálculo de kilos y resumen de insumos.</p>
+      <p class="text-sm text-slate-500 dark:text-slate-400">Detalle por rollo, conteo independiente de bolsas e insumos.</p>
     </header>
 
     <section *ngIf="isLoading" class="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400">Generando reporte...</section>
@@ -147,6 +147,38 @@
                 <td class="px-3 py-3 text-right font-bold text-slate-900 dark:text-slate-100" colspan="2">{{ category.totalKg | number:'1.0-3' }} kg</td>
               </tr>
             </tfoot>
+          </table>
+        </div>
+      </section>
+
+      <section class="grid gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-800">
+        <div>
+          <h2 class="text-lg font-semibold text-slate-900 dark:text-slate-100">Bolsas contadas</h2>
+          <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">El inventario registra paquetes y calcula las unidades usando la cantidad por paquete guardada.</p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[700px] text-left text-sm text-slate-600 dark:text-slate-200">
+            <thead class="border-b border-violet-200 bg-violet-50 text-xs font-semibold uppercase tracking-wide text-violet-900 dark:border-violet-900 dark:bg-violet-950/40 dark:text-violet-200">
+              <tr>
+                <th class="px-3 py-3" scope="col">Bolsa</th>
+                <th class="px-3 py-3 text-right" scope="col">Unidades por paquete</th>
+                <th class="px-3 py-3 text-right" scope="col">Paquetes</th>
+                <th class="px-3 py-3 text-right" scope="col">Total unidades</th>
+                <th class="px-3 py-3 text-right" scope="col">Peso previo migrado (kg)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 dark:divide-slate-700">
+              <tr *ngIf="bagTotals.length === 0">
+                <td colspan="5" class="px-3 py-8 text-center text-slate-500 dark:text-slate-400">Este inventario no contiene bolsas.</td>
+              </tr>
+              <tr *ngFor="let bag of bagTotals">
+                <th class="px-3 py-3 text-left font-semibold text-slate-900 dark:text-slate-100" scope="row">{{ bag.nombre }}</th>
+                <td class="px-3 py-3 text-right">{{ bag.cantidadPorPaquete }}</td>
+                <td class="px-3 py-3 text-right">{{ bag.paquetes }}</td>
+                <td class="px-3 py-3 text-right font-semibold text-violet-900 dark:text-violet-200">{{ bag.unidades }}</td>
+                <td class="px-3 py-3 text-right">{{ bag.pesoLegadoKg ? (bag.pesoLegadoKg | number:'1.0-3') : '—' }}</td>
+              </tr>
+            </tbody>
           </table>
         </div>
       </section>

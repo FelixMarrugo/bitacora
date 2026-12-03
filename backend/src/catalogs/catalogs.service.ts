@@ -113,7 +113,9 @@ export class CatalogsService {
     const details = this.getProductDetails(category, {
       anchoCm: dto.anchoCm ?? (categoryChanged ? undefined : product.anchoCm ?? undefined),
       rollCategory: dto.rollCategory ?? (categoryChanged ? undefined : product.rollCategory ?? undefined),
-      unidad: dto.unidad ?? (categoryChanged ? undefined : product.unidad ?? undefined)
+      unidad: dto.unidad ?? (categoryChanged ? undefined : product.unidad ?? undefined),
+      cantidadPorPaquete: dto.cantidadPorPaquete ??
+        (categoryChanged ? undefined : product.cantidadPorPaquete ?? undefined)
     });
     await this.ensureUniqueProduct(category, nombre, details.anchoCm, id);
 
@@ -124,6 +126,7 @@ export class CatalogsService {
     product.anchoCm = details.anchoCm;
     product.rollCategory = details.rollCategory;
     product.unidad = details.unidad;
+    product.cantidadPorPaquete = details.cantidadPorPaquete;
     if (dto.activo !== undefined) {
       product.activo = dto.activo;
     }
@@ -159,13 +162,18 @@ export class CatalogsService {
 
   private getProductDetails(
     category: ProductCategory,
-    details: Pick<CreateCatalogItemDto, 'anchoCm' | 'rollCategory' | 'unidad'>
-  ): Pick<Product, 'anchoCm' | 'rollCategory' | 'unidad'> {
+    details: Pick<CreateCatalogItemDto, 'anchoCm' | 'rollCategory' | 'unidad' | 'cantidadPorPaquete'>
+  ): Pick<Product, 'anchoCm' | 'rollCategory' | 'unidad' | 'cantidadPorPaquete'> {
     if (category === ProductCategory.MATERIA_PRIMA) {
-      if (details.anchoCm !== undefined || details.rollCategory !== undefined || details.unidad !== undefined) {
-        throw new BadRequestException('Materia prima no admite ancho, grupo de rollo ni unidad.');
+      if (
+        details.anchoCm !== undefined ||
+        details.rollCategory !== undefined ||
+        details.unidad !== undefined ||
+        details.cantidadPorPaquete !== undefined
+      ) {
+        throw new BadRequestException('Materia prima no admite ancho, grupo de rollo, unidad ni cantidad por paquete.');
       }
-      return { anchoCm: null, rollCategory: null, unidad: null };
+      return { anchoCm: null, rollCategory: null, unidad: null, cantidadPorPaquete: null };
     }
 
     if (category === ProductCategory.ROLLO) {
@@ -174,23 +182,49 @@ export class CatalogsService {
         details.anchoCm! < 1 ||
         details.anchoCm! > 999 ||
         !details.rollCategory ||
-        details.unidad !== undefined
+        details.unidad !== undefined ||
+        details.cantidadPorPaquete !== undefined
       ) {
         throw new BadRequestException('El rollo requiere un ancho entre 1 y 999 cm y un grupo válido.');
       }
       return {
         anchoCm: details.anchoCm,
         rollCategory: details.rollCategory,
-        unidad: null
+        unidad: null,
+        cantidadPorPaquete: null
       };
     }
 
     if (category === ProductCategory.INSUMO_ADICIONAL) {
       const unidad = details.unidad?.trim();
-      if (!unidad || unidad.length > 30 || details.anchoCm !== undefined || details.rollCategory !== undefined) {
+      if (
+        !unidad ||
+        unidad.length > 30 ||
+        details.anchoCm !== undefined ||
+        details.rollCategory !== undefined ||
+        details.cantidadPorPaquete !== undefined
+      ) {
         throw new BadRequestException('El insumo requiere una unidad de hasta 30 caracteres.');
       }
-      return { anchoCm: null, rollCategory: null, unidad };
+      return { anchoCm: null, rollCategory: null, unidad, cantidadPorPaquete: null };
+    }
+
+    if (category === ProductCategory.BOLSA) {
+      if (
+        !Number.isInteger(details.cantidadPorPaquete) ||
+        details.cantidadPorPaquete! < 1 ||
+        details.anchoCm !== undefined ||
+        details.rollCategory !== undefined ||
+        details.unidad !== undefined
+      ) {
+        throw new BadRequestException('La bolsa requiere una cantidad entera positiva por paquete.');
+      }
+      return {
+        anchoCm: null,
+        rollCategory: null,
+        unidad: null,
+        cantidadPorPaquete: details.cantidadPorPaquete
+      };
     }
 
     throw new BadRequestException('Selecciona una categoría de producto válida.');

@@ -39,6 +39,12 @@ export class CreateCatalogItemDto {
   @MaxLength(30)
   @Matches(/\S/)
   unidad?: string;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(2147483647)
+  cantidadPorPaquete?: number;
 }
 
 export class UpdateCatalogItemDto {
@@ -69,6 +75,12 @@ export class UpdateCatalogItemDto {
   @MaxLength(30)
   @Matches(/\S/)
   unidad?: string;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(2147483647)
+  cantidadPorPaquete?: number;
 
   @IsOptional()
   @IsBoolean()

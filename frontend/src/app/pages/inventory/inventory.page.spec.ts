@@ -17,7 +17,11 @@ describe('InventoryPage', () => {
       { rollId: 2, rollCategory: CategoriaRolloInventario.PAN_MASA, weightKg: 1.25, quantity: 2 },
       { rollId: 3, rollCategory: CategoriaRolloInventario.HOGAZA, weightKg: 4, quantity: 1 }
     ],
-    supplyLines: []
+    supplyLines: [],
+    bagLines: [
+      { bagId: 4, bagName: 'Bolsa pan', cantidadPorPaquete: 10, quantity: 3 },
+      { bagId: 4, bagName: 'Bolsa pan', cantidadPorPaquete: 10, quantity: 2 }
+    ]
   }];
 
   beforeEach(async () => {
@@ -46,5 +50,13 @@ describe('InventoryPage', () => {
     expect(page.isSummaryExpanded(8)).toBeTrue();
     page.toggleSummary(8);
     expect(page.isSummaryExpanded(8)).toBeFalse();
+  });
+
+  it('calculates bag packages and units separately from roll totals', () => {
+    const page = TestBed.createComponent(InventoryPage).componentInstance;
+
+    expect(page.totalBagPackages(inventories[0])).toBe(5);
+    expect(page.totalBagUnits(inventories[0])).toBe(50);
+    expect(page.totalRollQuantity(inventories[0])).toBe(6);
   });
 });

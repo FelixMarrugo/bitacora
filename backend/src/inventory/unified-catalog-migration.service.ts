@@ -38,6 +38,10 @@ export class UnifiedCatalogMigrationService implements OnApplicationBootstrap {
 
       for (const roll of rolls) {
         if (roll.productId) {
+          const mappedProduct = products.find((product) => product.id === roll.productId);
+          if (mappedProduct?.category === ProductCategory.BOLSA) {
+            continue;
+          }
           this.verifyMappedProduct(products, roll.productId, ProductCategory.ROLLO);
           continue;
         }

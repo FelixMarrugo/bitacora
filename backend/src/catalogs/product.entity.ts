@@ -22,6 +22,9 @@ export class Product {
   @Column({ type: 'varchar', length: 30, nullable: true })
   unidad?: string | null;
 
+  @Column({ type: 'int', nullable: true })
+  cantidadPorPaquete?: number | null;
+
   @Column({ type: 'boolean', default: true })
   activo: boolean;
 

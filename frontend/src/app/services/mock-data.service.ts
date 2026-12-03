@@ -148,7 +148,7 @@ export class MockDataService {
 
   updateProduct(
     id: number,
-    changes: Partial<Pick<CatalogoItem, 'nombre' | 'category' | 'anchoCm' | 'rollCategory' | 'unidad' | 'activo'>>
+    changes: Partial<Pick<CatalogoItem, 'nombre' | 'category' | 'anchoCm' | 'rollCategory' | 'unidad' | 'cantidadPorPaquete' | 'activo'>>
   ): Observable<CatalogoItem> {
     const products = this.readCatalog(this.productStorageKey) ?? [];
     const index = products.findIndex((item) => item.id === id);
@@ -169,6 +169,9 @@ export class MockDataService {
     const unidad = category === ProductCategory.INSUMO_ADICIONAL
       ? changes.unidad?.trim() ?? (categoryChanged ? undefined : current.unidad)
       : null;
+    const cantidadPorPaquete = category === ProductCategory.BOLSA
+      ? changes.cantidadPorPaquete ?? (categoryChanged ? undefined : current.cantidadPorPaquete)
+      : null;
     if (category === ProductCategory.ROLLO && (
       !Number.isInteger(anchoCm) ||
       Number(anchoCm) < 1 ||
@@ -181,6 +184,13 @@ export class MockDataService {
       !unidad || unidad.length > 30
     )) {
       return throwError(() => new Error('El insumo requiere una unidad de hasta 30 caracteres.'));
+    }
+    if (category === ProductCategory.BOLSA && (
+      !Number.isInteger(cantidadPorPaquete) ||
+      Number(cantidadPorPaquete) < 1 ||
+      Number(cantidadPorPaquete) > 2147483647
+    )) {
+      return throwError(() => new Error('La bolsa requiere una cantidad entera positiva por paquete.'));
     }
     if (products.some((item) =>
       item.id !== id &&
@@ -199,6 +209,7 @@ export class MockDataService {
       anchoCm,
       rollCategory,
       unidad,
+      cantidadPorPaquete,
       ...(changes.activo !== undefined && { activo: changes.activo })
     };
     this.saveCatalog(this.productStorageKey, products);

@@ -12,7 +12,7 @@ Aplicación full-stack para registrar recepciones de mercancía, consultar órde
 - Dashboard interactivo con métricas y gráficos de estado ERP, tendencias mensuales, proveedores, cantidades por producto y detalle de cada entrada; permite cruzar filtros de mes, proveedor y producto, y restablecerlos.
 - Informes exportables a Excel para proveedores y productos; las entradas se pueden filtrar por fechas, proveedor, producto y estado ERP. Los inventarios se descargan por fecha o desde cada tarjeta, con rollos consolidados por producto y kilos.
 - Página de Entradas con tabla, búsqueda, filtros por rango de fechas y estado ERP, y acciones para editar o eliminar registros.
-- Catálogo unificado de productos, clasificados como materia prima, rollos o insumos adicionales, con opción de cambiar la categoría y sus detalles; proveedores (NIT y razón social) se administran por separado.
+- Catálogo unificado de productos, clasificados como materia prima, rollos, insumos adicionales o bolsas; las bolsas guardan nombre y unidades por paquete, y proveedores (NIT y razón social) se administran por separado.
 - Búsqueda de proveedores por NIT o razón social al registrar y editar una entrada.
 - Registro de recepciones con un proveedor seleccionado y múltiples productos, cada uno con cantidad positiva de hasta tres decimales.
 - Edición de entradas desde una página dedicada; al guardar, confirma el cambio y vuelve a Entradas.
@@ -30,7 +30,8 @@ Aplicación full-stack para registrar recepciones de mercancía, consultar órde
 - CRUD de usuarios con contraseñas protegidas mediante scrypt y respuestas que no exponen hashes.
 - Endpoints de entradas para crear, listar, consultar, actualizar y eliminar registros.
 - Endpoints para consultar y administrar los catálogos de proveedores y productos.
-- Los rollos e insumos adicionales usan el mismo catálogo de productos que las entradas; las tres categorías aparecen en Ingresos y rollos e insumos adicionales también están disponibles en Inventario.
+- Los rollos, insumos adicionales y bolsas usan el mismo catálogo de productos que las entradas; las cuatro categorías aparecen en Entradas y rollos, bolsas e insumos adicionales también están disponibles en Inventario.
+- Las bolsas se cuentan en paquetes en una sección independiente del inventario; el sistema calcula las unidades a partir de la cantidad por paquete y conserva el conteo separado de rollos.
 - Migración automática del esquema y los catálogos existentes al iniciar el backend; los nombres de rollos ambiguos se distinguen por ancho.
 - La migración inicial elimina los inventarios y sus líneas existentes, que corresponden a datos de prueba.
 - Endpoint de resumen para las métricas del dashboard.
@@ -142,6 +143,8 @@ DB_SYNCHRONIZE=true
 > `DB_SYNCHRONIZE=true` permite a TypeORM sincronizar el esquema automáticamente durante el desarrollo. Para producción, se recomienda usar migraciones y desactivar la sincronización automática.
 
 La migración `UnifiedProductCatalogSchema` se ejecuta automáticamente, incluso con `DB_SYNCHRONIZE=false`. En el primer inicio con esta versión elimina los inventarios existentes y sus líneas (datos de prueba). Luego, los catálogos antiguos de rollos e insumos se copian al catálogo unificado. Si hay nombres de rollos ambiguos, se agrega el ancho al nombre para distinguirlos y se dejan separados de la materia prima coincidente. Conserva una copia de seguridad de la base de datos antes del primer inicio con esta versión.
+
+La migración `AddBagsCategory` reclasifica como bolsas los productos actuales de categoría rollo cuyo nombre contiene “bolsa”, asigna 10 unidades por paquete y traslada sus conteos históricos a líneas de bolsas, incluyendo el peso anterior solo como referencia. Las bolsas nuevas se administran desde Catálogos; en Inventario se registra la cantidad de paquetes.
 
 Si la tabla de usuarios está vacía, el backend crea una cuenta inicial: `admin` / `123456`. Las contraseñas de cuentas nuevas se almacenan derivadas con scrypt; el hash no forma parte de las respuestas de la API.
 

@@ -33,6 +33,11 @@ export class ExcelExportService {
       'Realizado por': report.createdByUsername,
       'Total de rollos': report.rollLines.reduce((total, line) => total + Number(line.quantity), 0),
       'Total kilos': report.totalRollKg,
+      'Paquetes de bolsas': report.bagLines.reduce((total, line) => total + Number(line.quantity), 0),
+      'Unidades de bolsas': report.bagLines.reduce(
+        (total, line) => total + Number(line.quantity) * Number(line.cantidadPorPaquete),
+        0
+      ),
       'Insumos contados': report.supplyLines.length
     }));
     const rollRows = reports.flatMap((report) => report.rollTotals.map((roll) => ({
@@ -63,8 +68,22 @@ export class ExcelExportService {
       Unidad: supply.unit ?? '',
       Cantidad: Number(supply.quantity)
     })));
+    const bagRows = reports.flatMap((report) => report.bagLines.map((bag) => ({
+      'ID inventario': report.id,
+      Fecha: report.fecha,
+      Bolsa: bag.bagName ?? `Bolsa ${bag.bagId}`,
+      'Unidades por paquete': bag.cantidadPorPaquete ?? '',
+      Paquetes: Number(bag.quantity),
+      'Total unidades': Number(bag.quantity) * Number(bag.cantidadPorPaquete ?? 0),
+      'Peso previo migrado (kg)': bag.legacyRollWeightKg ?? ''
+    })));
 
     this.download(fileName, [
+      {
+        name: 'Bolsas',
+        headers: ['ID inventario', 'Fecha', 'Bolsa', 'Unidades por paquete', 'Paquetes', 'Total unidades', 'Peso previo migrado (kg)'],
+        rows: bagRows
+      },
       {
         name: 'Rollos',
         headers: ['ID inventario', 'Fecha', 'Categoría', 'Rollo', 'Ancho (cm)', 'Cantidad de rollos', 'Total kilos'],

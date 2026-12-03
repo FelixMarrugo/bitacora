@@ -10,6 +10,7 @@ import { Product } from '../catalogs/product.entity';
 import { ProductCategory } from '../catalogs/product-category.enum';
 import {
   CreateInventoryDto,
+  InventoryBagLineDto,
   CreateInventoryRollDto,
   CreateInventorySupplyDto,
   InventoryRollLineDto,
@@ -18,6 +19,7 @@ import {
   UpdateInventoryRollDto,
   UpdateInventorySupplyDto
 } from './dto/inventory.dto';
+import { InventoryBagLine } from './inventory-bag-line.entity';
 import { InventoryRollLine } from './inventory-roll-line.entity';
 import {
   INVENTORY_ROLL_CATEGORIES,
@@ -118,6 +120,17 @@ export class InventoryService {
     return products.map((product) => this.toInventorySupply(product));
   }
 
+  async findBags(activeOnly: boolean) {
+    const products = await this.productRepository.find({
+      where: {
+        category: ProductCategory.BOLSA,
+        ...(activeOnly && { activo: true })
+      },
+      order: { nombre: 'ASC' }
+    });
+    return products.map((product) => this.toInventoryBag(product));
+  }
+
   async createSupply(dto: CreateInventorySupplyDto): Promise<InventorySupply> {
     const nombre = this.requireText(dto.nombre, 'El nombre del insumo es obligatorio.');
     const unidad = this.requireText(dto.unidad, 'La unidad del insumo es obligatoria.');
@@ -168,6 +181,7 @@ export class InventoryService {
       .createQueryBuilder('inventory')
       .leftJoinAndSelect('inventory.rollLines', 'rollLine')
       .leftJoinAndSelect('inventory.supplyLines', 'supplyLine')
+      .leftJoinAndSelect('inventory.bagLines', 'bagLine')
       .orderBy('inventory.fecha', 'DESC')
       .addOrderBy('inventory.id', 'DESC');
 
@@ -184,7 +198,7 @@ export class InventoryService {
   async findOne(id: number): Promise<Inventory> {
     const inventory = await this.inventoryRepository.findOne({
       where: { id },
-      relations: { rollLines: true, supplyLines: true }
+      relations: { rollLines: true, supplyLines: true, bagLines: true }
     });
     if (!inventory) {
       throw new NotFoundException(`Inventario ${id} no encontrado.`);
@@ -270,12 +284,14 @@ export class InventoryService {
   async create(dto: CreateInventoryDto, actor: InventoryActor): Promise<Inventory> {
     const rollLines = dto.rollLines ?? [];
     const supplyLines = dto.supplyLines ?? [];
-    this.requireInventoryLines(rollLines, supplyLines);
+    const bagLines = dto.bagLines ?? [];
+    this.requireInventoryLines(rollLines, supplyLines, bagLines);
 
     const id = await this.dataSource.transaction(async (manager) => {
       const products = manager.getRepository(Product);
       const rolls = await this.loadRolls(products, rollLines, new Set());
       const supplies = await this.loadSupplies(products, supplyLines, new Set());
+      const bags = await this.loadBags(products, bagLines, new Set());
       const inventory = await manager.getRepository(Inventory).save(
         manager.getRepository(Inventory).create({
           fecha: dto.fecha,
@@ -285,6 +301,7 @@ export class InventoryService {
       );
       await this.saveRollLines(manager.getRepository(InventoryRollLine), inventory.id, rollLines, rolls);
       await this.saveSupplyLines(manager.getRepository(InventorySupplyLine), inventory.id, supplyLines, supplies);
+      await this.saveBagLines(manager.getRepository(InventoryBagLine), inventory.id, bagLines, bags);
       return inventory.id;
     });
 
@@ -296,7 +313,7 @@ export class InventoryService {
       const inventoryRepository = manager.getRepository(Inventory);
       const inventory = await inventoryRepository.findOne({
         where: { id },
-        relations: { rollLines: true, supplyLines: true }
+        relations: { rollLines: true, supplyLines: true, bagLines: true }
       });
       if (!inventory) {
         throw new NotFoundException(`Inventario ${id} no encontrado.`);
@@ -311,10 +328,15 @@ export class InventoryService {
         supplyId: line.supplyId,
         quantity: line.quantity
       }));
-      this.requireInventoryLines(rollLines, supplyLines);
+      const bagLines = dto.bagLines ?? inventory.bagLines.map((line) => ({
+        bagId: line.bagId,
+        quantity: line.quantity
+      }));
+      this.requireInventoryLines(rollLines, supplyLines, bagLines);
 
       const existingRollIds = new Set(inventory.rollLines.map((line) => line.rollId));
       const existingSupplyIds = new Set(inventory.supplyLines.map((line) => line.supplyId));
+      const existingBagIds = new Set(inventory.bagLines.map((line) => line.bagId));
       const products = manager.getRepository(Product);
       const rolls = await this.loadRolls(
         products,
@@ -325,6 +347,11 @@ export class InventoryService {
         products,
         supplyLines,
         existingSupplyIds
+      );
+      const bags = await this.loadBags(
+        products,
+        bagLines,
+        existingBagIds
       );
 
       if (dto.fecha !== undefined) {
@@ -340,6 +367,11 @@ export class InventoryService {
         const lineRepository = manager.getRepository(InventorySupplyLine);
         await lineRepository.delete({ inventoryId: id });
         await this.saveSupplyLines(lineRepository, id, supplyLines, supplies, inventory.supplyLines);
+      }
+      if (dto.bagLines !== undefined) {
+        const lineRepository = manager.getRepository(InventoryBagLine);
+        await lineRepository.delete({ inventoryId: id });
+        await this.saveBagLines(lineRepository, id, bagLines, bags, inventory.bagLines);
       }
     });
 
@@ -380,6 +412,25 @@ export class InventoryService {
       !item.activo && !allowedInactiveIds.has(item.id)
     )) {
       throw new BadRequestException('Selecciona insumos activos del catálogo.');
+    }
+    return byId;
+  }
+
+  private async loadBags(
+    repository: Repository<Product>,
+    lines: InventoryBagLineDto[],
+    allowedInactiveIds: Set<number>
+  ): Promise<Map<number, Product>> {
+    const ids = [...new Set(lines.map((line) => line.bagId))];
+    const items = ids.length ? await repository.find({ where: { id: In(ids) } }) : [];
+    const byId = new Map(items.map((item) => [item.id, item]));
+    if (items.length !== ids.length || items.some((item) =>
+      item.category !== ProductCategory.BOLSA && !allowedInactiveIds.has(item.id) ||
+      item.category === ProductCategory.BOLSA &&
+        (!Number.isInteger(item.cantidadPorPaquete) || !item.cantidadPorPaquete) ||
+      !item.activo && !allowedInactiveIds.has(item.id)
+    )) {
+      throw new BadRequestException('Selecciona bolsas activas del catálogo.');
     }
     return byId;
   }
@@ -451,12 +502,44 @@ export class InventoryService {
     }));
   }
 
+  private async saveBagLines(
+    repository: Repository<InventoryBagLine>,
+    inventoryId: number,
+    lines: InventoryBagLineDto[],
+    bags: Map<number, Product>,
+    existingLines: InventoryBagLine[] = []
+  ): Promise<void> {
+    if (!lines.length) {
+      return;
+    }
+    await repository.save(lines.map((line) => {
+      const bag = bags.get(line.bagId);
+      const previous = existingLines.find((item) =>
+        item.bagId === line.bagId && item.quantity === line.quantity
+      ) ?? existingLines.find((item) => item.bagId === line.bagId);
+      const cantidadPorPaquete = previous?.cantidadPorPaquete ?? bag?.cantidadPorPaquete;
+      if (!bag || !cantidadPorPaquete) {
+        throw new BadRequestException('La bolsa seleccionada no tiene cantidad por paquete configurada.');
+      }
+      return repository.create({
+        inventoryId,
+        bagId: bag.id,
+        bagName: previous?.bagName ?? bag.nombre,
+        cantidadPorPaquete,
+        quantity: line.quantity,
+        legacyRollLineId: previous?.legacyRollLineId ?? null,
+        legacyRollWeightKg: previous?.legacyRollWeightKg ?? null
+      });
+    }));
+  }
+
   private requireInventoryLines(
     rollLines: InventoryRollLineDto[],
-    supplyLines: InventorySupplyLineDto[]
+    supplyLines: InventorySupplyLineDto[],
+    bagLines: InventoryBagLineDto[]
   ): void {
-    if (!rollLines.length && !supplyLines.length) {
-      throw new BadRequestException('Agrega al menos un rollo o un insumo al inventario.');
+    if (!rollLines.length && !supplyLines.length && !bagLines.length) {
+      throw new BadRequestException('Agrega al menos un rollo, una bolsa o un insumo al inventario.');
     }
   }
 
@@ -483,6 +566,19 @@ export class InventoryService {
       id: product.id,
       nombre: product.nombre,
       unidad: product.unidad,
+      activo: product.activo
+    };
+  }
+
+  private toInventoryBag(product: Product) {
+    if (!Number.isInteger(product.cantidadPorPaquete) || !product.cantidadPorPaquete) {
+      throw new Error(`Bolsa ${product.id} no tiene cantidad por paquete configurada.`);
+    }
+
+    return {
+      id: product.id,
+      nombre: product.nombre,
+      cantidadPorPaquete: product.cantidadPorPaquete,
       activo: product.activo
     };
   }

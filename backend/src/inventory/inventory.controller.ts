@@ -52,6 +52,11 @@ export class InventoryController {
     return this.inventoryService.findSupplies(activeOnly !== 'false');
   }
 
+  @Get('catalog/bags')
+  findBags(@Query('activeOnly') activeOnly?: string) {
+    return this.inventoryService.findBags(activeOnly !== 'false');
+  }
+
   @Post('catalog/supplies')
   createSupply(@Body() dto: CreateInventorySupplyDto) {
     return this.inventoryService.createSupply(dto);

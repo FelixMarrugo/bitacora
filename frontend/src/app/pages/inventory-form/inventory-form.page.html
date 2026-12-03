@@ -4,7 +4,7 @@
       <a class="w-fit text-sm font-semibold text-sky-700 no-underline hover:underline" routerLink="/inventario">← Volver a inventarios</a>
       <p class="text-sm font-semibold text-sky-700">Control de existencias</p>
       <h1 class="text-3xl font-bold tracking-tight text-slate-900">{{ inventoryId ? 'Editar inventario' : 'Nuevo inventario' }}</h1>
-      <p class="text-sm text-slate-500">Cuenta varios pesos y cantidades para un mismo tipo de rollo; el total se calcula automáticamente.</p>
+      <p class="text-sm text-slate-500">Cuenta rollos, paquetes de bolsas e insumos en secciones independientes.</p>
     </header>
 
     <section *ngIf="isLoading" class="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">Cargando inventario y catálogos...</section>
@@ -62,8 +62,45 @@
       </ng-container>
 
       <section class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-sky-200 bg-sky-50 p-5">
-        <span class="font-semibold text-slate-700">Total acumulado de las cuatro categorías</span>
+        <span class="font-semibold text-slate-700">Total acumulado de rollos</span>
         <span class="text-xl font-bold text-sky-800">{{ totalRollKg | number:'1.0-3' }} kg</span>
+      </section>
+
+      <section class="grid gap-4 rounded-xl border border-violet-200 bg-violet-50/60 p-5 shadow-sm sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-semibold text-slate-900">Bolsas</h2>
+            <p class="mt-1 text-sm text-slate-600">Registra paquetes; las unidades se calculan con la cantidad por paquete del catálogo.</p>
+          </div>
+          <button class="min-h-10 rounded-lg border border-violet-700 px-3 py-2 text-sm font-semibold text-violet-800 hover:bg-violet-100 disabled:cursor-not-allowed disabled:opacity-50" type="button" (click)="addBagLine()" [disabled]="!hasActiveBags">Agregar bolsa</button>
+        </div>
+        <p *ngIf="!hasActiveBags && bagLines.length === 0" class="rounded-lg bg-amber-50 p-4 text-sm text-amber-800">
+          No hay bolsas activas. <a class="font-semibold underline" routerLink="/catalogos">Administra Catálogos</a> para agregar o activar una.
+        </p>
+        <div *ngIf="bagLines.length === 0 && hasActiveBags" class="rounded-lg border border-dashed border-violet-300 p-5 text-center text-sm text-slate-600">
+          Sin paquetes contados. Puedes guardar el inventario solo con rollos o insumos.
+        </div>
+        <div *ngFor="let line of bagLines; let i = index" class="grid grid-cols-2 items-start gap-3 rounded-lg border border-violet-200 bg-white p-3 sm:grid-cols-[minmax(0,1.5fr)_minmax(8rem,0.8fr)_minmax(8rem,0.8fr)_auto]">
+          <label class="col-span-2 grid min-w-0 gap-1.5 text-sm font-medium text-slate-700 sm:col-span-1">
+            Producto
+            <select class="w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm" [(ngModel)]="line.bagId" (ngModelChange)="onBagSelectionChange(line)" [name]="'bag-' + i" title="Selecciona una bolsa." required>
+              <option *ngFor="let bag of bagOptionsFor(line)" [ngValue]="bag.id">{{ bagLabel(bag) }}</option>
+            </select>
+          </label>
+          <label class="grid min-w-0 gap-1.5 text-sm font-medium text-slate-700">
+            Paquetes
+            <input class="w-full min-w-0 rounded-lg border border-slate-300 px-3 py-2.5 text-sm" type="number" [(ngModel)]="line.quantity" [name]="'bag-quantity-' + i" min="1" max="2147483647" step="1" title="Cantidad entera de paquetes." required>
+          </label>
+          <div class="grid gap-1.5 text-sm">
+            <span class="font-medium text-slate-700">Total bolsas</span>
+            <span class="rounded-lg bg-violet-50 px-3 py-2.5 font-semibold text-violet-900">{{ bagLineUnits(line) }} unidades</span>
+          </div>
+          <button class="col-span-2 min-h-10 justify-self-end rounded-lg px-3 py-2 text-sm font-semibold text-rose-700 hover:bg-rose-50 sm:col-span-1 sm:mt-7" type="button" (click)="removeBagLine(line)" [attr.aria-label]="'Quitar fila de ' + (line.bagName || 'bolsas')">Quitar</button>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 border-t border-violet-200 pt-4">
+          <span class="text-sm font-semibold text-slate-700">Total bolsas contadas ({{ totalBagPackages }} paquetes)</span>
+          <span class="text-xl font-bold text-violet-900">{{ totalBagUnits | number }} unidades</span>
+        </div>
       </section>
 
       <section class="grid gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">

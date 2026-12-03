@@ -52,6 +52,16 @@ describe('MockDataService catalogs and product lines', () => {
       anchoCm: 26
     }));
 
+    const createdBag = await firstValueFrom(service.createProduct({
+      nombre: 'Bolsa temporal',
+      category: ProductCategory.BOLSA,
+      cantidadPorPaquete: 10
+    }));
+    expect(createdBag).toEqual(jasmine.objectContaining({
+      category: ProductCategory.BOLSA,
+      cantidadPorPaquete: 10
+    }));
+
     const entry: EntradaBitacora = {
       fecha: '2026-03-01',
       hora: '09:00',
@@ -115,7 +125,20 @@ describe('MockDataService catalogs and product lines', () => {
       category: ProductCategory.INSUMO_ADICIONAL,
       anchoCm: null,
       rollCategory: null,
-      unidad: 'paquete'
+      unidad: 'paquete',
+      cantidadPorPaquete: null
+    }));
+
+    const bag = await firstValueFrom(service.updateProduct(product.id, {
+      category: ProductCategory.BOLSA,
+      cantidadPorPaquete: 10
+    }));
+    expect(bag).toEqual(jasmine.objectContaining({
+      category: ProductCategory.BOLSA,
+      cantidadPorPaquete: 10,
+      unidad: null,
+      anchoCm: null,
+      rollCategory: null
     }));
   });
 });

@@ -4,6 +4,7 @@ import { Product } from '../catalogs/product.entity';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { InventoryController } from './inventory.controller';
 import { InventoryRollLine } from './inventory-roll-line.entity';
+import { InventoryBagLine } from './inventory-bag-line.entity';
 import { InventoryRoll } from './inventory-roll.entity';
 import { InventoryService } from './inventory.service';
 import { InventorySupplyLine } from './inventory-supply-line.entity';
@@ -18,6 +19,7 @@ import { UnifiedCatalogMigrationService } from './unified-catalog-migration.serv
       Product,
       InventoryRoll,
       InventoryRollLine,
+      InventoryBagLine,
       InventorySupply,
       InventorySupplyLine
     ])

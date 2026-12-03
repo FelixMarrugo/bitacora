@@ -16,6 +16,15 @@ describe('ExcelExportService', () => {
         { rollId: 1, weightKg: 7, quantity: 20 }
       ],
       supplyLines: [],
+      bagLines: [
+        {
+          bagId: 3,
+          bagName: 'Bolsa pan',
+          cantidadPorPaquete: 10,
+          quantity: 4,
+          legacyRollWeightKg: 3.25
+        }
+      ],
       rollTotals: [
         {
           rollId: 1,
@@ -45,6 +54,7 @@ describe('ExcelExportService', () => {
 
     const sheets = download.calls.mostRecent().args[1];
     const rollSheet = sheets.find((sheet) => sheet.name === 'Rollos');
+    const bagSheet = sheets.find((sheet) => sheet.name === 'Bolsas');
     const detailSheet = sheets.find((sheet) => sheet.name === 'Detalle rollos');
 
     expect(rollSheet?.rows).toEqual([
@@ -59,6 +69,12 @@ describe('ExcelExportService', () => {
         'Total kilos': 0
       })
     ]);
+    expect(bagSheet?.rows).toEqual([jasmine.objectContaining({
+      Bolsa: 'Bolsa pan',
+      Paquetes: 4,
+      'Total unidades': 40,
+      'Peso previo migrado (kg)': 3.25
+    })]);
     expect(detailSheet?.rows.length).toBe(2);
   });
 });

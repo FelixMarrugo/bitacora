@@ -14,7 +14,8 @@ describe('CatalogsPage', () => {
   const products: CatalogoItem[] = [
     { id: 1, nombre: 'Harina', category: ProductCategory.MATERIA_PRIMA, activo: true },
     { id: 2, nombre: 'Rollo de masa', category: ProductCategory.ROLLO, anchoCm: 26, rollCategory: CategoriaRolloInventario.PAN_MASA, activo: true },
-    { id: 3, nombre: 'Núcleo', category: ProductCategory.INSUMO_ADICIONAL, unidad: 'unidad', activo: true }
+    { id: 3, nombre: 'Núcleo', category: ProductCategory.INSUMO_ADICIONAL, unidad: 'unidad', activo: true },
+    { id: 4, nombre: 'Bolsa para pan', category: ProductCategory.BOLSA, cantidadPorPaquete: 10, activo: true }
   ];
 
   beforeEach(async () => {
@@ -42,6 +43,9 @@ describe('CatalogsPage', () => {
     page.productSearch = '26 cm';
     expect(page.productsForCategory(ProductCategory.ROLLO).map((item) => item.id)).toEqual([2]);
     expect(page.productsForCategory(ProductCategory.MATERIA_PRIMA)).toEqual([]);
+    page.productSearch = '10 unidades';
+    expect(page.productsForCategory(ProductCategory.BOLSA).map((item) => item.id)).toEqual([4]);
+    expect(page.productDetails(products[3])).toBe('10 unidades por paquete');
   });
 
   it('opens product editing in a modal with the selected category details', () => {
@@ -77,5 +81,24 @@ describe('CatalogsPage', () => {
       unidad: 'paquete'
     });
     expect(page.products[0]).toEqual(updatedProduct);
+  });
+
+  it('requires and saves the package quantity for bag products', () => {
+    const fixture = TestBed.createComponent(CatalogsPage);
+    const page = fixture.componentInstance;
+    fixture.detectChanges();
+    const updatedProduct = products[3];
+    apiService.updateProduct.and.returnValue(of(updatedProduct));
+    page.beginProductEdit(products[0]);
+    page.productCategory = ProductCategory.BOLSA;
+    page.productBagQuantityPerPackage = '10';
+
+    page.saveModal();
+
+    expect(apiService.updateProduct).toHaveBeenCalledWith(1, {
+      nombre: 'Harina',
+      category: ProductCategory.BOLSA,
+      cantidadPorPaquete: 10
+    });
   });
 });

@@ -6,6 +6,7 @@ import {
   PrimaryGeneratedColumn
 } from 'typeorm';
 import { InventoryRollLine } from './inventory-roll-line.entity';
+import { InventoryBagLine } from './inventory-bag-line.entity';
 import { InventorySupplyLine } from './inventory-supply-line.entity';
 
 @Entity('inventories')
@@ -27,6 +28,9 @@ export class Inventory {
 
   @OneToMany(() => InventoryRollLine, (line) => line.inventory)
   rollLines: InventoryRollLine[];
+
+  @OneToMany(() => InventoryBagLine, (line) => line.inventory)
+  bagLines: InventoryBagLine[];
 
   @OneToMany(() => InventorySupplyLine, (line) => line.inventory)
   supplyLines: InventorySupplyLine[];

@@ -78,6 +78,17 @@ export class InventoryPage implements OnInit {
       .reduce((total, line) => total + Number(line.quantity), 0);
   }
 
+  totalBagPackages(inventory: Inventario): number {
+    return inventory.bagLines.reduce((total, line) => total + Number(line.quantity), 0);
+  }
+
+  totalBagUnits(inventory: Inventario): number {
+    return inventory.bagLines.reduce(
+      (total, line) => total + Number(line.quantity) * Number(line.cantidadPorPaquete ?? 0),
+      0
+    );
+  }
+
   totalRollKgForCategory(
     inventory: Inventario,
     category: CategoriaRolloInventario

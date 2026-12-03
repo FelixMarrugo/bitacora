@@ -8,6 +8,7 @@ import {
 } from '../models/entrada.model';
 import {
   InsumoInventario,
+  BolsaInventario,
   CategoriaRolloInventario,
   Inventario,
   InventarioRequest,
@@ -30,6 +31,11 @@ export class ApiService {
       return this.mockDataService.getDashboard();
     }
     return this.http.get(`${environment.apiUrl}/dashboard`);
+  }
+
+  getInventoryBags(activeOnly = true) {
+    const params = activeOnly ? undefined : new HttpParams().set('activeOnly', 'false');
+    return this.http.get<BolsaInventario[]>(`${environment.apiUrl}/inventory/catalog/bags`, { params });
   }
 
   getEntradas() {
@@ -121,7 +127,7 @@ export class ApiService {
 
   updateProduct(
     id: number,
-    changes: Partial<Pick<CatalogoItem, 'nombre' | 'category' | 'anchoCm' | 'rollCategory' | 'unidad' | 'activo'>>
+    changes: Partial<Pick<CatalogoItem, 'nombre' | 'category' | 'anchoCm' | 'rollCategory' | 'unidad' | 'cantidadPorPaquete' | 'activo'>>
   ) {
     if (environment.useMockData) {
       return this.mockDataService.updateProduct(id, changes);

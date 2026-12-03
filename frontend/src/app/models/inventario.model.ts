@@ -22,6 +22,13 @@ export interface InsumoInventario {
   activo: boolean;
 }
 
+export interface BolsaInventario {
+  id: number;
+  nombre: string;
+  cantidadPorPaquete: number;
+  activo: boolean;
+}
+
 export interface LineaRolloInventario {
   id?: number;
   inventoryId?: number;
@@ -42,6 +49,17 @@ export interface LineaInsumoInventario {
   quantity: number;
 }
 
+export interface LineaBolsaInventario {
+  id?: number;
+  inventoryId?: number;
+  bagId: number;
+  bagName?: string;
+  cantidadPorPaquete?: number;
+  quantity: number;
+  legacyRollLineId?: number | null;
+  legacyRollWeightKg?: number | null;
+}
+
 export interface Inventario {
   id: number;
   fecha: string;
@@ -50,12 +68,14 @@ export interface Inventario {
   createdAt: string;
   rollLines: LineaRolloInventario[];
   supplyLines: LineaInsumoInventario[];
+  bagLines: LineaBolsaInventario[];
 }
 
 export interface InventarioRequest {
   fecha: string;
   rollLines: LineaRolloInventario[];
   supplyLines: LineaInsumoInventario[];
+  bagLines: Pick<LineaBolsaInventario, 'bagId' | 'quantity'>[];
 }
 
 export interface ResumenRolloInventario {

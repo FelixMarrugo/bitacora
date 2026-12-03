@@ -14,7 +14,8 @@ describe('ReportsPage', () => {
   const products: CatalogoItem[] = [
     { id: 1, nombre: 'Harina', category: ProductCategory.MATERIA_PRIMA, activo: true },
     { id: 2, nombre: 'Rollo azul', category: ProductCategory.ROLLO, anchoCm: 24, rollCategory: null, activo: true },
-    { id: 3, nombre: 'Bolsa', category: ProductCategory.INSUMO_ADICIONAL, unidad: 'unidad', activo: true }
+    { id: 3, nombre: 'Bolsa', category: ProductCategory.INSUMO_ADICIONAL, unidad: 'unidad', activo: true },
+    { id: 4, nombre: 'Bolsa pan', category: ProductCategory.BOLSA, cantidadPorPaquete: 10, activo: true }
   ];
   const entries: EntradaBitacora[] = [
     {
@@ -51,7 +52,8 @@ describe('ReportsPage', () => {
       createdByUsername: 'admin',
       createdAt: '2026-03-10T12:00:00.000Z',
       rollLines: [],
-      supplyLines: []
+      supplyLines: [],
+      bagLines: []
     }
   ];
   const inventoryReport: ReporteInventario = {
@@ -103,7 +105,8 @@ describe('ReportsPage', () => {
     expect(page.products.map((product) => page.productCategoryLabel(product.category))).toEqual([
       'Materia Prima',
       'Rollos',
-      'Insumos adicionales'
+      'Insumos adicionales',
+      'Bolsas'
     ]);
   });
 
@@ -141,6 +144,11 @@ describe('ReportsPage', () => {
       Nombre: 'Rollo azul',
       'Ancho (cm)': 24,
       Categoría: 'Rollos'
+    }));
+    expect(excelExport.download.calls.argsFor(1)[1][0].rows[3]).toEqual(jasmine.objectContaining({
+      Nombre: 'Bolsa pan',
+      'Cantidad por paquete': 10,
+      Categoría: 'Bolsas'
     }));
   });
 

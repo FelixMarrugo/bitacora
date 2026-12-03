@@ -178,7 +178,7 @@
                 type="search"
                 name="productSearch"
                 [(ngModel)]="productSearch"
-                placeholder="Nombre, ancho, grupo o unidad"
+                placeholder="Nombre, ancho, grupo, unidad o cantidad por paquete"
                 autocomplete="off"
               >
             </label>
@@ -380,6 +380,19 @@
               [(ngModel)]="productSupplyUnit"
               maxlength="30"
               placeholder="unidad"
+              required
+            >
+          </label>
+          <label *ngIf="productCategory === ProductCategory.BOLSA" class="grid gap-1.5 text-sm font-medium text-slate-700">
+            Bolsas por paquete
+            <input
+              class="rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-sky-600 focus:outline-none focus:ring-4 focus:ring-sky-100"
+              type="number"
+              name="modalBagQuantityPerPackage"
+              [(ngModel)]="productBagQuantityPerPackage"
+              min="1"
+              max="2147483647"
+              step="1"
               required
             >
           </label>

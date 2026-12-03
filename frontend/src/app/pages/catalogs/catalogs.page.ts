@@ -27,6 +27,7 @@ type CatalogModal = 'create-supplier' | 'edit-supplier' | 'create-product' | 'ed
 export class CatalogsPage implements OnInit {
   readonly ProductCategory = ProductCategory;
   readonly productSections = [
+    { category: ProductCategory.BOLSA, label: 'Bolsas' },
     { category: ProductCategory.INSUMO_ADICIONAL, label: 'Insumos adicionales' },
     { category: ProductCategory.ROLLO, label: 'Rollos' },
     { category: ProductCategory.MATERIA_PRIMA, label: 'Materia Prima' }
@@ -55,6 +56,7 @@ export class CatalogsPage implements OnInit {
   productRollWidthCm = '';
   productRollCategory: CategoriaRolloInventario | '' = '';
   productSupplyUnit = 'unidad';
+  productBagQuantityPerPackage = '';
 
   constructor(private readonly apiService: ApiService) {}
 
@@ -140,6 +142,7 @@ export class CatalogsPage implements OnInit {
     this.productRollWidthCm = String(item.anchoCm ?? '');
     this.productRollCategory = item.rollCategory ?? '';
     this.productSupplyUnit = item.unidad ?? '';
+    this.productBagQuantityPerPackage = String(item.cantidadPorPaquete ?? '');
     this.modal = 'edit-product';
   }
 
@@ -203,6 +206,8 @@ export class CatalogsPage implements OnInit {
         return 'Rollos';
       case ProductCategory.INSUMO_ADICIONAL:
         return 'Insumos adicionales';
+      case ProductCategory.BOLSA:
+        return 'Bolsas';
     }
   }
 
@@ -214,7 +219,9 @@ export class CatalogsPage implements OnInit {
     }
     return item.category === ProductCategory.INSUMO_ADICIONAL
       ? `Unidad: ${item.unidad ?? 'unidad'}`
-      : '—';
+      : item.category === ProductCategory.BOLSA
+        ? `${item.cantidadPorPaquete ?? 0} unidades por paquete`
+        : '—';
   }
 
   private saveSupplier(): void {
@@ -252,7 +259,7 @@ export class CatalogsPage implements OnInit {
     }
 
     const category = this.productCategory;
-    const details: Pick<CatalogoItem, 'anchoCm' | 'rollCategory' | 'unidad'> = {};
+    const details: Pick<CatalogoItem, 'anchoCm' | 'rollCategory' | 'unidad' | 'cantidadPorPaquete'> = {};
     if (category === ProductCategory.ROLLO) {
       const anchoCm = Number(this.productRollWidthCm);
       if (!Number.isInteger(anchoCm) || anchoCm < 1 || anchoCm > 999 || !this.productRollCategory) {
@@ -268,6 +275,13 @@ export class CatalogsPage implements OnInit {
         return;
       }
       details.unidad = unidad;
+    } else if (category === ProductCategory.BOLSA) {
+      const cantidadPorPaquete = Number(this.productBagQuantityPerPackage);
+      if (!Number.isInteger(cantidadPorPaquete) || cantidadPorPaquete < 1 || cantidadPorPaquete > 2147483647) {
+        this.modalError = 'La cantidad de bolsas por paquete debe ser un entero positivo.';
+        return;
+      }
+      details.cantidadPorPaquete = cantidadPorPaquete;
     }
 
     this.isSaving = true;
@@ -307,6 +321,7 @@ export class CatalogsPage implements OnInit {
     this.productRollWidthCm = '';
     this.productRollCategory = '';
     this.productSupplyUnit = 'unidad';
+    this.productBagQuantityPerPackage = '';
   }
 
   private showStatus(message: string, type: 'success' | 'error'): void {

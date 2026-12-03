@@ -9,9 +9,11 @@ import Swal from 'sweetalert2';
 import {
   CategoriaRolloInventario,
   CATEGORIAS_ROLLO_INVENTARIO,
+  BolsaInventario,
   InsumoInventario,
   Inventario,
   InventarioRequest,
+  LineaBolsaInventario,
   LineaInsumoInventario,
   LineaRolloInventario,
   RolloInventario
@@ -30,10 +32,13 @@ export class InventoryFormPage implements OnInit {
   readonly rollCategories = CATEGORIAS_ROLLO_INVENTARIO;
   rolls: RolloInventario[] = [];
   supplies: InsumoInventario[] = [];
+  bags: BolsaInventario[] = [];
   rollLines: LineaRolloInventario[] = [];
   supplyLines: LineaInsumoInventario[] = [];
+  bagLines: LineaBolsaInventario[] = [];
   originalRollIds = new Set<number>();
   originalSupplyIds = new Set<number>();
+  originalBagIds = new Set<number>();
   isLoading = true;
   isSubmitting = false;
   statusMessage = '';
@@ -52,10 +57,11 @@ export class InventoryFormPage implements OnInit {
       forkJoin({
         rolls: this.apiService.getInventoryRolls(false),
         supplies: this.apiService.getInventorySupplies(false),
+        bags: this.apiService.getInventoryBags(false),
         inventory: this.apiService.getInventory(this.inventoryId)
       }).subscribe({
-        next: ({ rolls, supplies, inventory }) => {
-          this.setCatalogs(rolls, supplies);
+        next: ({ rolls, supplies, bags, inventory }) => {
+          this.setCatalogs(rolls, supplies, bags);
           this.setInventory(inventory);
           this.isLoading = false;
         },
@@ -66,10 +72,11 @@ export class InventoryFormPage implements OnInit {
 
     forkJoin({
       rolls: this.apiService.getInventoryRolls(),
-      supplies: this.apiService.getInventorySupplies()
+      supplies: this.apiService.getInventorySupplies(),
+      bags: this.apiService.getInventoryBags()
     }).subscribe({
-      next: ({ rolls, supplies }) => {
-        this.setCatalogs(rolls, supplies);
+      next: ({ rolls, supplies, bags }) => {
+        this.setCatalogs(rolls, supplies, bags);
         this.isLoading = false;
       },
       error: (error: HttpErrorResponse) => this.failLoading(error)
@@ -78,6 +85,18 @@ export class InventoryFormPage implements OnInit {
 
   get totalRollKg(): number {
     return this.rollLines.reduce((total, line) => total + this.lineTotalKg(line), 0);
+  }
+
+  get totalBagPackages(): number {
+    return this.bagLines.reduce((total, line) => total + Number(line.quantity || 0), 0);
+  }
+
+  get totalBagUnits(): number {
+    return this.bagLines.reduce((total, line) => total + this.bagLineUnits(line), 0);
+  }
+
+  get hasActiveBags(): boolean {
+    return this.bags.some((bag) => bag.activo);
   }
 
   addRollLine(category: CategoriaRolloInventario): void {
@@ -124,6 +143,55 @@ export class InventoryFormPage implements OnInit {
     this.statusMessage = '';
   }
 
+  addBagLine(): void {
+    const bag = this.bags.find((item) => item.activo);
+    if (!bag) {
+      this.statusMessage = 'Agrega o activa una bolsa en Catálogos antes de continuar.';
+      return;
+    }
+    this.bagLines.push({ bagId: bag.id, cantidadPorPaquete: bag.cantidadPorPaquete, quantity: 1 });
+    this.statusMessage = '';
+  }
+
+  bagOptionsFor(line: LineaBolsaInventario): BolsaInventario[] {
+    const options = this.bags.filter((item) => item.activo || item.id === line.bagId);
+    if (!options.some((item) => item.id === line.bagId)) {
+      options.push({
+        id: line.bagId,
+        nombre: line.bagName ?? `Bolsa ${line.bagId}`,
+        cantidadPorPaquete: line.cantidadPorPaquete ?? 0,
+        activo: false
+      });
+    }
+    return options;
+  }
+
+  bagLabel(bag: BolsaInventario): string {
+    return `${bag.nombre} (${bag.cantidadPorPaquete} unidades/paquete)${bag.activo ? '' : ' (inactiva)'}`;
+  }
+
+  onBagSelectionChange(line: LineaBolsaInventario): void {
+    const bag = this.bags.find((item) => item.id === Number(line.bagId));
+    if (bag) {
+      line.bagName = bag.nombre;
+      line.cantidadPorPaquete = bag.cantidadPorPaquete;
+    }
+  }
+
+  bagLineUnits(line: LineaBolsaInventario): number {
+    const countPerPackage = line.cantidadPorPaquete ??
+      this.bags.find((bag) => bag.id === Number(line.bagId))?.cantidadPorPaquete ??
+      0;
+    return Number(line.quantity || 0) * countPerPackage;
+  }
+
+  removeBagLine(line: LineaBolsaInventario): void {
+    const index = this.bagLines.indexOf(line);
+    if (index >= 0) {
+      this.bagLines.splice(index, 1);
+    }
+  }
+
   removeSupplyLine(index: number): void {
     this.supplyLines.splice(index, 1);
   }
@@ -166,8 +234,8 @@ export class InventoryFormPage implements OnInit {
       this.statusMessage = 'Selecciona la fecha del inventario.';
       return;
     }
-    if (this.rollLines.length === 0 && this.supplyLines.length === 0) {
-      this.statusMessage = 'Agrega al menos un rollo o un insumo.';
+    if (this.rollLines.length === 0 && this.supplyLines.length === 0 && this.bagLines.length === 0) {
+      this.statusMessage = 'Agrega al menos un rollo, una bolsa o un insumo.';
       return;
     }
     if (this.rollLines.some((line) =>
@@ -186,6 +254,15 @@ export class InventoryFormPage implements OnInit {
       this.statusMessage = 'Revisa los insumos: selecciona un insumo e ingresa una cantidad positiva con hasta 3 decimales.';
       return;
     }
+    if (this.bagLines.some((line) =>
+      !this.isSelectableBag(line.bagId) ||
+      !Number.isInteger(Number(line.quantity)) ||
+      Number(line.quantity) <= 0 ||
+      Number(line.quantity) > 2147483647
+    )) {
+      this.statusMessage = 'Revisa las bolsas: selecciona una bolsa e ingresa una cantidad entera de paquetes mayor que cero.';
+      return;
+    }
 
     const payload: InventarioRequest = {
       fecha: this.fecha,
@@ -196,6 +273,10 @@ export class InventoryFormPage implements OnInit {
       })),
       supplyLines: this.supplyLines.map(({ supplyId, quantity }) => ({
         supplyId,
+        quantity: Number(quantity)
+      })),
+      bagLines: this.bagLines.map(({ bagId, quantity }) => ({
+        bagId,
         quantity: Number(quantity)
       }))
     };
@@ -240,9 +321,14 @@ export class InventoryFormPage implements OnInit {
     });
   }
 
-  private setCatalogs(rolls: RolloInventario[], supplies: InsumoInventario[]): void {
+  private setCatalogs(
+    rolls: RolloInventario[],
+    supplies: InsumoInventario[],
+    bags: BolsaInventario[]
+  ): void {
     this.rolls = rolls;
     this.supplies = supplies;
+    this.bags = bags;
   }
 
   private setInventory(inventory: Inventario): void {
@@ -258,8 +344,17 @@ export class InventoryFormPage implements OnInit {
       supplyId: line.supplyId,
       quantity: Number(line.quantity)
     }));
+    this.bagLines = inventory.bagLines.map((line) => ({
+      id: line.id,
+      bagId: line.bagId,
+      bagName: line.bagName,
+      cantidadPorPaquete: line.cantidadPorPaquete,
+      quantity: line.quantity,
+      legacyRollWeightKg: line.legacyRollWeightKg
+    }));
     this.originalRollIds = new Set(this.rollLines.map((line) => line.rollId));
     this.originalSupplyIds = new Set(this.supplyLines.map((line) => line.supplyId));
+    this.originalBagIds = new Set(this.bagLines.map((line) => line.bagId));
   }
 
   private categoryForLine(line: LineaRolloInventario): CategoriaRolloInventario {
@@ -276,6 +371,12 @@ export class InventoryFormPage implements OnInit {
   private isSelectableSupply(id: number): boolean {
     const supply = this.supplies.find((item) => item.id === Number(id));
     return !!supply && (supply.activo || this.originalSupplyIds.has(supply.id));
+  }
+
+  private isSelectableBag(id: number): boolean {
+    const bag = this.bags.find((item) => item.id === Number(id));
+    return !!bag && (bag.activo || this.originalBagIds.has(bag.id)) ||
+      this.originalBagIds.has(Number(id));
   }
 
   private isPositiveDecimal(value: number): boolean {

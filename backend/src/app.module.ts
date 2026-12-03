@@ -8,6 +8,7 @@ import { UsersModule } from './users/users.module';
 import { CatalogsModule } from './catalogs/catalogs.module';
 import { InventoryModule } from './inventory/inventory.module';
 import { UnifiedProductCatalogSchema1796083200000 } from './migrations/1796083200000-UnifiedProductCatalogSchema';
+import { AddBagsCategory1796338860000 } from './migrations/1796338860000-AddBagsCategory';
 
 @Module({
   imports: [
@@ -26,7 +27,10 @@ import { UnifiedProductCatalogSchema1796083200000 } from './migrations/179608320
         password: configService.get<string>('DB_PASSWORD', 'root'),
         database: configService.get<string>('DB_NAME', 'bitacora'),
         autoLoadEntities: true,
-        migrations: [UnifiedProductCatalogSchema1796083200000],
+        migrations: [
+          UnifiedProductCatalogSchema1796083200000,
+          AddBagsCategory1796338860000
+        ],
         migrationsRun: true,
         synchronize: configService.get<boolean>('DB_SYNCHRONIZE', true),
         logging: false

@@ -145,6 +145,7 @@ export class ReportsPage implements OnInit {
         Categoría: this.productCategoryLabel(product.category),
         'Ancho (cm)': product.anchoCm ?? '',
         'Categoría de rollo': product.rollCategory ?? '',
+        'Cantidad por paquete': product.cantidadPorPaquete ?? '',
         Estado: product.activo ? 'Activo' : 'Inactivo',
         'Fecha de creación': this.dateValue(product.createdAt)
       }))
@@ -249,6 +250,8 @@ export class ReportsPage implements OnInit {
         return 'Rollos';
       case ProductCategory.INSUMO_ADICIONAL:
         return 'Insumos adicionales';
+      case ProductCategory.BOLSA:
+        return 'Bolsas';
     }
   }
 

@@ -12,6 +12,15 @@ interface ResumenInsumo {
   cantidad: number;
 }
 
+interface ResumenBolsa {
+  id: number;
+  nombre: string;
+  cantidadPorPaquete: number;
+  paquetes: number;
+  unidades: number;
+  pesoLegadoKg: number;
+}
+
 @Component({
   selector: 'app-inventory-report',
   standalone: true,
@@ -39,6 +48,26 @@ export class InventoryReportPage implements OnInit {
       };
       summary.cantidad += Number(line.quantity);
       totals.set(line.supplyId, summary);
+    }
+    return [...totals.values()].sort((a, b) => a.nombre.localeCompare(b.nombre));
+  }
+
+  get bagTotals(): ResumenBolsa[] {
+    const totals = new Map<string, ResumenBolsa>();
+    for (const line of this.report?.bagLines ?? []) {
+      const key = `${line.bagId}:${line.cantidadPorPaquete ?? 0}`;
+      const summary = totals.get(key) ?? {
+        id: line.bagId,
+        nombre: line.bagName ?? 'Bolsa',
+        cantidadPorPaquete: Number(line.cantidadPorPaquete ?? 0),
+        paquetes: 0,
+        unidades: 0,
+        pesoLegadoKg: 0
+      };
+      summary.paquetes += Number(line.quantity);
+      summary.unidades += Number(line.quantity) * Number(line.cantidadPorPaquete ?? 0);
+      summary.pesoLegadoKg += Number(line.legacyRollWeightKg ?? 0);
+      totals.set(key, summary);
     }
     return [...totals.values()].sort((a, b) => a.nombre.localeCompare(b.nombre));
   }

@@ -42,6 +42,17 @@ export class InventorySupplyLineDto {
   quantity: number;
 }
 
+export class InventoryBagLineDto {
+  @IsInt()
+  @IsPositive()
+  bagId: number;
+
+  @IsInt()
+  @IsPositive()
+  @Max(2147483647)
+  quantity: number;
+}
+
 export class CreateInventoryDto {
   @IsDateString()
   fecha: string;
@@ -57,6 +68,12 @@ export class CreateInventoryDto {
   @ValidateNested({ each: true })
   @Type(() => InventorySupplyLineDto)
   supplyLines?: InventorySupplyLineDto[];
+
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => InventoryBagLineDto)
+  bagLines?: InventoryBagLineDto[];
 }
 
 export class UpdateInventoryDto {
@@ -75,6 +92,12 @@ export class UpdateInventoryDto {
   @ValidateNested({ each: true })
   @Type(() => InventorySupplyLineDto)
   supplyLines?: InventorySupplyLineDto[];
+
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => InventoryBagLineDto)
+  bagLines?: InventoryBagLineDto[];
 }
 
 export class CreateInventoryRollDto {

@@ -3,7 +3,8 @@ import { CategoriaRolloInventario } from './inventario.model';
 export enum ProductCategory {
   MATERIA_PRIMA = 'MATERIA_PRIMA',
   ROLLO = 'ROLLO',
-  INSUMO_ADICIONAL = 'INSUMO_ADICIONAL'
+  INSUMO_ADICIONAL = 'INSUMO_ADICIONAL',
+  BOLSA = 'BOLSA'
 }
 
 export interface EntradaProducto {
@@ -32,6 +33,7 @@ export interface CatalogoItem {
   anchoCm?: number | null;
   rollCategory?: CategoriaRolloInventario | null;
   unidad?: string | null;
+  cantidadPorPaquete?: number | null;
   activo: boolean;
   createdAt?: string | Date;
 }
