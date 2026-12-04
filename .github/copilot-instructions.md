@@ -1,82 +1,223 @@
-# Reglas globales del proyecto
+# Reglas Globales del Proyecto
 
 Estas reglas deben revisarse y cumplirse antes de implementar cualquier funcionalidad.
 
-## 1. UX/UI
+## Regla General
 
-### 1.1 Diseño responsive
+Si alguna de estas reglas entra en conflicto con la solicitud recibida, informar el conflicto y proponer una alternativa antes de implementar la solución.
 
-1. Asegurar que todo desarrollo funcione correctamente en móvil, tablet y escritorio.
-2. Aplicar el enfoque *mobile first*.
-3. Evitar el desplazamiento horizontal.
-4. Adaptar los formularios a pantallas pequeñas.
-5. Usar botones con un área táctil adecuada.
+---
 
-### 1.2 Modo oscuro
+# 1\. UX/UI
 
-1. Asegurar que toda nueva pantalla, componente o modal sea compatible con el modo oscuro.
-2. Evitar colores fijos.
-3. Utilizar las variables globales del tema.
-4. Verificar el contraste y la legibilidad.
+## 1.1 Diseño Responsive
 
-### 1.3 Heurísticas de Jakob Nielsen
+1. Diseñar utilizando el enfoque Mobile First.
+2. Garantizar compatibilidad en móviles, tablets y escritorio.
+3. Evitar desplazamiento horizontal.
+4. Adaptar correctamente formularios y tablas a pantallas pequeñas.
+5. Utilizar áreas táctiles adecuadas para dispositivos móviles.
+6. Priorizar la navegación y acciones más frecuentes en pantallas pequeñas.
+7. Mantener una experiencia consistente entre todos los tamaños de pantalla.
 
-1. **Visibilidad del estado del sistema**
-   - Mostrar indicadores de carga.
-   - Mostrar mensajes de éxito y error.
-   - Mostrar estados vacíos.
-2. **Correspondencia con el mundo real**
-   - Usar nombres comprensibles para usuarios operativos.
-   - Evitar términos técnicos innecesarios.
-3. **Control y libertad del usuario**
-   - Permitir cancelar acciones.
-   - Confirmar las eliminaciones.
-4. **Consistencia**
-   - Mantener estilos, colores y comportamientos existentes.
-   - Reutilizar componentes antes de crear nuevos.
-5. **Prevención de errores**
-   - Validar formularios antes de enviarlos.
-   - Mostrar mensajes claros.
-6. **Reconocimiento antes que recuerdo**
-   - Utilizar placeholders, etiquetas e iconografía consistente.
-7. **Flexibilidad y eficiencia**
-   - Minimizar clics.
-   - Optimizar los flujos frecuentes.
-8. **Diseño minimalista**
-   - Evitar elementos innecesarios.
-   - Priorizar la información relevante.
-9. **Ayuda para reconocer y recuperarse de errores**
-   - Mostrar mensajes claros.
-   - Indicar cómo solucionar el problema.
-10. **Ayuda y documentación**
-    - Usar tooltips cuando sea necesario.
-    - Incluir textos de ayuda en formularios complejos.
+## 1.2 Modo Oscuro
 
-## 2. Angular
+1. Toda nueva pantalla, componente o modal debe ser compatible con modo oscuro.
+2. Evitar colores hardcodeados.
+3. Utilizar variables globales de tema.
+4. Mantener contraste y legibilidad adecuados.
+5. Validar la apariencia tanto en modo claro como modo oscuro.
+
+## 1.3 Heurísticas de Jakob Nielsen
+
+### Visibilidad del estado del sistema
+
+- Mostrar indicadores de carga.
+- Mostrar mensajes de éxito, advertencia y error.
+- Mostrar estados vacíos cuando no existan registros.
+
+### Correspondencia con el mundo real
+
+- Utilizar lenguaje comprensible para los usuarios.
+- Evitar tecnicismos innecesarios.
+
+### Control y libertad del usuario
+
+- Permitir cancelar acciones.
+- Confirmar acciones destructivas.
+- Permitir regresar fácilmente a la pantalla anterior.
+
+### Consistencia y estándares
+
+- Mantener estilos existentes.
+- Reutilizar componentes existentes antes de crear nuevos.
+- Seguir patrones visuales consistentes.
+
+### Prevención de errores
+
+- Validar formularios antes del envío.
+- Mostrar mensajes claros de validación.
+- Evitar acciones que puedan generar inconsistencias.
+
+### Reconocimiento antes que recuerdo
+
+- Utilizar etiquetas claras.
+- Utilizar placeholders descriptivos.
+- Mantener iconografía consistente.
+
+### Flexibilidad y eficiencia
+
+- Reducir la cantidad de clics necesarios.
+- Optimizar flujos frecuentes.
+- Facilitar búsquedas y filtros.
+
+### Diseño minimalista
+
+- Mostrar únicamente la información necesaria.
+- Evitar elementos visuales innecesarios.
+
+### Recuperación ante errores
+
+- Mostrar mensajes comprensibles.
+- Indicar cómo solucionar el problema.
+
+### Ayuda y documentación
+
+- Utilizar tooltips cuando sea necesario.
+- Incluir ayudas contextuales en formularios complejos.
+
+---
+
+# 2\. Ionic
+
+## Experiencia móvil
+
+1. Priorizar siempre la experiencia móvil sobre escritorio.
+2. Optimizar el uso con una sola mano cuando sea posible.
+3. Mantener interfaces simples y rápidas.
+4. Evitar pantallas sobrecargadas.
+5. Garantizar buen rendimiento en dispositivos Android de gama media y baja.
+
+## Componentes
+
+1. Utilizar componentes nativos de Ionic antes de crear componentes personalizados.
+2. Priorizar: 
+    - ion\-card
+    - ion\-item
+    - ion\-list
+    - ion\-modal
+    - ion\-alert
+    - ion\-toast
+    - ion\-searchbar
+    - ion\-segment
+
+## Navegación
+
+1. Mantener navegación simple e intuitiva.
+2. Evitar más de tres niveles de navegación.
+3. Mantener visibles las acciones principales.
+4. Incluir mecanismos claros de retorno.
+
+## Formularios
+
+1. Agrupar información relacionada.
+2. Minimizar la cantidad de campos visibles.
+3. Utilizar teclados apropiados según el tipo de dato.
+4. Realizar validaciones en tiempo real.
+5. Evitar que el teclado cubra contenido importante.
+
+## Rendimiento
+
+1. Aplicar Lazy Loading cuando corresponda.
+2. Evitar renderizados innecesarios.
+3. Utilizar trackBy en listas grandes.
+4. Optimizar búsquedas y listados.
+
+## Accesibilidad
+
+1. Mantener áreas táctiles mínimas de 44x44 px.
+2. Asegurar buen contraste.
+3. Evitar textos demasiado pequeños.
+4. Garantizar legibilidad en exteriores.
+
+---
+
+# 3\. Angular
 
 1. Utilizar componentes standalone.
-2. Tipar completamente el código TypeScript. 
-3. Evitar `any`.
+2. Tipar completamente TypeScript.
+3. Evitar el uso de any.
 4. Reutilizar componentes compartidos.
-5. Mantener separadas la presentación y la lógica.
+5. Mantener separadas presentación, lógica y acceso a datos.
+6. Seguir principios SOLID cuando sea posible.
+7. Mantener código limpio y reutilizable.
 
-![alt text](image-1.png)
+---
 
-## 3. NestJS
+# 4\. NestJS
 
-1. Seguir una arquitectura modular.
+1. Utilizar arquitectura modular.
 2. Utilizar DTOs.
-3. Validar entradas con `class-validator`.
-4. Mantener la lógica de negocio en los servicios.
-5. Evitar lógica compleja en los controladores.
+3. Validar entradas mediante class\-validator.
+4. Mantener la lógica de negocio dentro de servicios.
+5. Evitar lógica compleja en controladores.
+6. Mantener separación clara de responsabilidades.
+7. Gestionar excepciones de forma consistente.
 
-## 4. Validaciones antes de finalizar
+---
 
-1. Diseño responsive.
-2. Compatibilidad con el modo oscuro.
-3. Accesibilidad básica.
-4. Cumplimiento de las heurísticas de Nielsen.
-5. Validaciones.
-6. Manejo de errores.
-7. Tipado TypeScript.
-8. Consistencia visual.
+# 5\. Reglas de Inventario
+
+1. Nunca permitir cantidades negativas.
+2. Validar todos los movimientos de inventario.
+3. Confirmar acciones críticas.
+4. Mantener integridad de datos entre productos, inventario y movimientos.
+5. Registrar cambios relevantes cuando aplique.
+6. Mostrar información actualizada después de cada operación.
+7. Priorizar los flujos de entrada, salida y actualización de inventario.
+8. Mantener visibles los indicadores de stock relevantes.
+9. Facilitar búsquedas rápidas de productos.
+
+---
+
+# 6\. Checklist Obligatorio Antes de Finalizar
+
+El agente debe validar y reportar:
+
+## UX/UI
+
+- [ ] Responsive móvil
+- [ ] Responsive tablet
+- [ ] Responsive escritorio
+- [ ] Modo oscuro
+- [ ] Modo claro
+- [ ] Accesibilidad básica
+
+## Ionic
+
+- [ ] Componentes Ionic reutilizados
+- [ ] Navegación optimizada
+- [ ] Uso táctil validado
+- [ ] Formularios optimizados para móvil
+
+## Nielsen
+
+- [ ] Estado del sistema visible
+- [ ] Prevención de errores
+- [ ] Consistencia visual
+- [ ] Reconocimiento antes que recuerdo
+
+## Código
+
+- [ ] TypeScript tipado
+- [ ] Sin any
+- [ ] DTOs implementados
+- [ ] Validaciones implementadas
+- [ ] Manejo de errores implementado
+
+## Inventario
+
+- [ ] No genera stock negativo
+- [ ] Integridad de datos validada
+- [ ] Inventario actualizado correctamente
+
