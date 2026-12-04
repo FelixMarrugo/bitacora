@@ -15,6 +15,7 @@ import {
 } from '../../models/entrada.model';
 import { filterSuppliersByName } from '../../utils/supplier-search';
 import { isValidQuantity } from '../../utils/quantity';
+import { getEntrySaveErrorMessage } from '../../utils/entry-save-error';
 
 @Component({
   selector: 'app-bitacora',
@@ -224,9 +225,14 @@ export class BitacoraPage implements OnInit {
   }
 
   submit(): void {
+    this.statusMessage = '';
     const products = this.entry.productos ?? [];
-    if (!this.entry.fecha || !this.entry.hora) {
-      this.statusMessage = 'Complete la fecha y la hora de la entrada.';
+    if (!this.entry.fecha) {
+      this.statusMessage = 'Seleccione la fecha de recepción.';
+      return;
+    }
+    if (!this.entry.hora) {
+      this.statusMessage = 'Seleccione la hora de recepción.';
       return;
     }
     if (!this.entry.proveedor.trim() || !this.suppliers.some((item) => item.razonSocial === this.entry.proveedor)) {
@@ -240,21 +246,34 @@ export class BitacoraPage implements OnInit {
       this.statusMessage = 'Complete el consecutivo de entrada al ERP y el número de facturas.';
       return;
     }
-    if (
-      products.length === 0 ||
-      products.some((item) =>
-        !this.products.some((product) => this.productLabel(product) === item.producto) ||
-        !isValidQuantity(item.cantidad)
-      ) ||
-      new Set(products.map((item) => item.producto.toLocaleLowerCase())).size !== products.length
-    ) {
-      this.statusMessage = 'Agregue al menos un producto válido con su cantidad.';
+    if (products.length === 0) {
+      this.statusMessage = 'Agregue al menos un producto recibido.';
+      return;
+    }
+    if (products.some((item) =>
+      !this.products.some((product) => this.productLabel(product) === item.producto)
+    )) {
+      this.statusMessage = 'Seleccione cada producto desde el catálogo.';
+      return;
+    }
+    if (products.some((item) => !isValidQuantity(item.cantidad))) {
+      this.statusMessage = 'Cada producto debe tener una cantidad mayor que 0 y con hasta 3 decimales.';
+      return;
+    }
+    if (new Set(products.map((item) => item.producto.toLocaleLowerCase())).size !== products.length) {
+      this.statusMessage = 'No repita el mismo producto en la entrada.';
       return;
     }
 
     this.isSubmitting = true;
     const payload: EntradaBitacora = {
-      ...this.entry,
+      fecha: this.entry.fecha,
+      proveedor: this.entry.proveedor,
+      proveedorNit: this.entry.proveedorNit,
+      hora: this.entry.hora,
+      ordenCompra: this.entry.ordenCompra,
+      yaIngresadoErp: this.entry.yaIngresadoErp,
+      observaciones: this.entry.observaciones,
       productos: products.map((item: EntradaProducto) => ({
         producto: item.producto,
         cantidad: Number(item.cantidad)
@@ -275,9 +294,9 @@ export class BitacoraPage implements OnInit {
           showConfirmButton: false
         }).then(() => this.router.navigateByUrl('/entradas'));
       },
-      error: () => {
+      error: (error: unknown) => {
         this.isSubmitting = false;
-        this.statusMessage = 'No se pudo registrar la entrada de mercancía.';
+        this.statusMessage = getEntrySaveErrorMessage(error, 'create');
         void Swal.fire({
           icon: 'error',
           title: 'No se pudo guardar',

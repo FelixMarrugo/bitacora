@@ -17,6 +17,7 @@ import {
 import { ApiService } from '../../services/api.service';
 import { filterSuppliersByName } from '../../utils/supplier-search';
 import { isValidQuantity } from '../../utils/quantity';
+import { getEntrySaveErrorMessage } from '../../utils/entry-save-error';
 
 @Component({
   selector: 'app-edit-entry',
@@ -358,9 +359,9 @@ export class EditEntryPage implements OnInit {
           showConfirmButton: false
         }).then(() => this.router.navigateByUrl('/entradas'));
       },
-      error: () => {
+      error: (error: unknown) => {
         this.isSaving = false;
-        this.statusMessage = 'No se pudieron guardar los cambios.';
+        this.statusMessage = getEntrySaveErrorMessage(error, 'update');
         void Swal.fire({
           icon: 'error',
           title: 'No se pudo actualizar',
