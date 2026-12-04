@@ -19,6 +19,7 @@ import {
   UpdateInventoryRollDto,
   UpdateInventorySupplyDto
 } from './dto/inventory.dto';
+import { InventoryQueryDto } from './dto/inventory-query.dto';
 import { InventoryBagLine } from './inventory-bag-line.entity';
 import { InventoryRollLine } from './inventory-roll-line.entity';
 import {
@@ -176,7 +177,11 @@ export class InventoryService {
     return this.toInventorySupply(await this.productRepository.save(product));
   }
 
-  findAll(from?: string, to?: string): Promise<Inventory[]> {
+  findAll({ from, to }: InventoryQueryDto): Promise<Inventory[]> {
+    if (from && to && new Date(from).getTime() > new Date(to).getTime()) {
+      throw new BadRequestException('La fecha inicial no puede ser posterior a la fecha final.');
+    }
+
     const query = this.inventoryRepository
       .createQueryBuilder('inventory')
       .leftJoinAndSelect('inventory.rollLines', 'rollLine')

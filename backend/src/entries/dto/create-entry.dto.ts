@@ -9,8 +9,8 @@ import {
   IsPositive,
   IsString,
   Max,
-  Matches,
   MaxLength,
+  Matches,
   MinLength,
   ValidateNested
 } from 'class-validator';
@@ -44,11 +44,15 @@ export class CreateEntryDto {
 
   @IsOptional()
   @IsString()
+  @MinLength(1)
+  @MaxLength(200)
+  @Matches(/\S/)
   producto?: string;
 
   @IsOptional()
   @IsNumber({ maxDecimalPlaces: 3 })
   @Max(999999999.999)
+  @IsPositive()
   cantidad?: number;
 
   @IsOptional()
@@ -59,6 +63,8 @@ export class CreateEntryDto {
   productos?: CreateEntryProductDto[];
 
   @IsString()
+  @Matches(/^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/)
+  @MaxLength(8)
   hora: string;
 
   @IsOptional()

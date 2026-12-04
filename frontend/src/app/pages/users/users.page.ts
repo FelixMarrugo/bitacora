@@ -76,7 +76,7 @@ export class UsersPage {
       showCancelButton: true,
       confirmButtonText: 'Sí, eliminar',
       cancelButtonText: 'Cancelar',
-      confirmButtonColor: '#dc2626'
+      confirmButtonColor: 'var(--theme-danger)'
     }).then((result) => {
       if (!result.isConfirmed) {
         return;

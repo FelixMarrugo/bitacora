@@ -6,13 +6,7 @@ import {
   ProductCategory,
   ProveedorCatalogoItem
 } from '../models/entrada.model';
-
-type DashboardSummary = {
-  totalEntradas: number;
-  pendientes: number;
-  enErp: number;
-  proveedorMasActivo: string;
-};
+import { DashboardSummary, PurchaseOrderVerification } from '../models/api-response.model';
 
 @Injectable({ providedIn: 'root' })
 export class MockDataService {
@@ -249,11 +243,12 @@ export class MockDataService {
     return of({ deleted, id });
   }
 
-  verifyPurchaseOrder(ordenCompra: string): Observable<{ yaIngresadoErp: boolean; message: string }> {
+  verifyPurchaseOrder(ordenCompra: string): Observable<PurchaseOrderVerification> {
     const matchedEntry = this.getEntries().find((entry) => entry.ordenCompra === ordenCompra);
     const yaIngresadoErp = !!matchedEntry?.yaIngresadoErp;
 
     return of({
+      valid: !!matchedEntry,
       yaIngresadoErp,
       message: matchedEntry
         ? yaIngresadoErp ? 'La orden ya fue ingresada al ERP.' : 'La orden existe, pero está pendiente de ingreso al ERP.'

@@ -10,8 +10,10 @@ import {
   IsOptional,
   IsPositive,
   IsString,
+  Matches,
   Max,
   MaxLength,
+  MinLength,
   Min,
   ValidateNested
 } from 'class-validator';
@@ -102,7 +104,9 @@ export class UpdateInventoryDto {
 
 export class CreateInventoryRollDto {
   @IsString()
+  @MinLength(1)
   @MaxLength(200)
+  @Matches(/\S/)
   nombre: string;
 
   @IsInt()
@@ -117,7 +121,9 @@ export class CreateInventoryRollDto {
 export class UpdateInventoryRollDto {
   @IsOptional()
   @IsString()
+  @MinLength(1)
   @MaxLength(200)
+  @Matches(/\S/)
   nombre?: string;
 
   @IsOptional()
@@ -137,23 +143,31 @@ export class UpdateInventoryRollDto {
 
 export class CreateInventorySupplyDto {
   @IsString()
+  @MinLength(1)
   @MaxLength(200)
+  @Matches(/\S/)
   nombre: string;
 
   @IsString()
+  @MinLength(1)
   @MaxLength(30)
+  @Matches(/\S/)
   unidad: string;
 }
 
 export class UpdateInventorySupplyDto {
   @IsOptional()
   @IsString()
+  @MinLength(1)
   @MaxLength(200)
+  @Matches(/\S/)
   nombre?: string;
 
   @IsOptional()
   @IsString()
+  @MinLength(1)
   @MaxLength(30)
+  @Matches(/\S/)
   unidad?: string;
 
   @IsOptional()

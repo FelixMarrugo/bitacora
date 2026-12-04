@@ -1,9 +1,11 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { IonicModule } from '@ionic/angular/lazy';
 import Swal from 'sweetalert2';
+import { ProductPickerComponent } from '../../components/product-picker/product-picker.component';
 import {
   catalogProductLabel,
   CatalogoItem,
@@ -19,7 +21,7 @@ import { isValidQuantity } from '../../utils/quantity';
 @Component({
   selector: 'app-edit-entry',
   standalone: true,
-  imports: [CommonModule, FormsModule, IonicModule, RouterLink],
+  imports: [CommonModule, FormsModule, IonicModule, ProductPickerComponent, RouterLink],
   templateUrl: './edit-entry.page.html'
 })
 export class EditEntryPage implements OnInit {
@@ -39,6 +41,7 @@ export class EditEntryPage implements OnInit {
   isLoading = true;
   isSaving = false;
   notFound = false;
+  loadError = false;
   statusMessage = '';
   suppliers: ProveedorCatalogoItem[] = [];
   products: CatalogoItem[] = [];
@@ -84,9 +87,15 @@ export class EditEntryPage implements OnInit {
         this.supplierSearch = this.entry.proveedor;
         this.ensureCurrentCatalogValues();
       },
-      error: () => {
+      error: (error: HttpErrorResponse) => {
         this.isLoading = false;
-        this.notFound = true;
+        if (error.status === 404) {
+          this.notFound = true;
+          return;
+        }
+
+        this.loadError = true;
+        this.statusMessage = 'No se pudo cargar la entrada. Compruebe la conexión e intente nuevamente.';
       }
     });
   }
@@ -152,14 +161,14 @@ export class EditEntryPage implements OnInit {
     this.entry.productos?.splice(index, 1);
   }
 
-  isProductSelected(productName: string, currentIndex: number): boolean {
-    return !!this.entry.productos?.some(
-      (item, index) => index !== currentIndex && item.producto === productName
-    );
-  }
-
   productLabel(product: CatalogoItem): string {
     return catalogProductLabel(product);
+  }
+
+  otherProductNames(currentIndex: number): string[] {
+    return (this.entry.productos ?? [])
+      .filter((_, index) => index !== currentIndex)
+      .map((item) => item.producto);
   }
 
   selectSupplier(razonSocial: string): void {
@@ -259,9 +268,9 @@ export class EditEntryPage implements OnInit {
     }
 
     this.apiService.verifyPurchaseOrder(orderNumber).subscribe({
-      next: (response: any) => {
-        this.entry.yaIngresadoErp = !!response?.yaIngresadoErp;
-        this.statusMessage = response?.message ?? 'Orden verificada.';
+      next: (response) => {
+        this.entry.yaIngresadoErp = response.yaIngresadoErp;
+        this.statusMessage = response.message;
       },
       error: () => {
         this.statusMessage = 'No se pudo verificar la orden de compra.';

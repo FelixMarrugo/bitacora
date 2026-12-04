@@ -20,6 +20,7 @@ import {
   UpdateInventoryRollDto,
   UpdateInventorySupplyDto
 } from './dto/inventory.dto';
+import { InventoryCatalogQueryDto, InventoryQueryDto } from './dto/inventory-query.dto';
 import { InventoryActor, InventoryService } from './inventory.service';
 
 type AuthenticatedRequest = Request & { user: InventoryActor };
@@ -30,8 +31,8 @@ export class InventoryController {
   constructor(private readonly inventoryService: InventoryService) {}
 
   @Get('catalog/rolls')
-  findRolls(@Query('activeOnly') activeOnly?: string) {
-    return this.inventoryService.findRolls(activeOnly !== 'false');
+  findRolls(@Query() query: InventoryCatalogQueryDto) {
+    return this.inventoryService.findRolls(query.activeOnly ?? true);
   }
 
   @Post('catalog/rolls')
@@ -48,13 +49,13 @@ export class InventoryController {
   }
 
   @Get('catalog/supplies')
-  findSupplies(@Query('activeOnly') activeOnly?: string) {
-    return this.inventoryService.findSupplies(activeOnly !== 'false');
+  findSupplies(@Query() query: InventoryCatalogQueryDto) {
+    return this.inventoryService.findSupplies(query.activeOnly ?? true);
   }
 
   @Get('catalog/bags')
-  findBags(@Query('activeOnly') activeOnly?: string) {
-    return this.inventoryService.findBags(activeOnly !== 'false');
+  findBags(@Query() query: InventoryCatalogQueryDto) {
+    return this.inventoryService.findBags(query.activeOnly ?? true);
   }
 
   @Post('catalog/supplies')
@@ -76,8 +77,8 @@ export class InventoryController {
   }
 
   @Get()
-  findAll(@Query('from') from?: string, @Query('to') to?: string) {
-    return this.inventoryService.findAll(from, to);
+  findAll(@Query() query: InventoryQueryDto) {
+    return this.inventoryService.findAll(query);
   }
 
   @Get(':id/report')

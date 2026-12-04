@@ -1,0 +1,53 @@
+<div class="grid min-w-0 gap-1.5 text-sm font-medium text-slate-700 dark:text-slate-200">
+  <label [for]="inputId">Producto</label>
+  <div class="relative" (focusout)="closeDropdown()">
+    <input
+      [id]="inputId"
+      class="w-full min-w-0 rounded-lg border border-slate-300 px-3 py-2.5 text-sm font-normal text-slate-900 placeholder:text-slate-400 focus:border-sky-600 focus:outline-none focus:ring-4 focus:ring-sky-100 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-sky-400 dark:focus:ring-sky-900"
+      type="text"
+      [(ngModel)]="search"
+      [ngModelOptions]="{ standalone: true }"
+      [name]="inputId"
+      placeholder="Escriba para buscar un producto"
+      title="Escriba y seleccione un producto activo del catálogo. No se puede repetir en la misma entrada."
+      [disabled]="disabled"
+      [attr.aria-invalid]="!selectedProduct && search ? 'true' : null"
+      role="combobox"
+      aria-autocomplete="list"
+      [attr.aria-controls]="optionsId"
+      [attr.aria-expanded]="dropdownOpen"
+      [attr.aria-activedescendant]="dropdownOpen && activeIndex >= 0 ? inputId + '-option-' + activeIndex : null"
+      (focus)="openDropdown()"
+      (ngModelChange)="onSearch()"
+      (keydown)="onKeydown($event)"
+      required
+    >
+    <div
+      *ngIf="dropdownOpen"
+      [id]="optionsId"
+      class="absolute left-0 right-0 top-full z-30 mt-1 max-h-60 overflow-y-auto rounded-lg border border-slate-200 bg-white py-1 shadow-lg dark:border-slate-700 dark:bg-slate-800"
+      role="listbox"
+      aria-label="Productos"
+    >
+      <div
+        *ngFor="let product of filteredProducts; let i = index"
+        [id]="inputId + '-option-' + i"
+        class="cursor-pointer px-3 py-2 text-sm text-slate-900 hover:bg-slate-50 dark:text-slate-100 dark:hover:bg-slate-700"
+        [class.bg-sky-50]="activeIndex === i"
+        [class.cursor-not-allowed]="!isSelectable(product)"
+        [class.opacity-50]="!isSelectable(product)"
+        role="option"
+        [attr.aria-selected]="activeIndex === i"
+        [attr.aria-disabled]="!isSelectable(product)"
+        tabindex="-1"
+        (mousedown)="$event.preventDefault()"
+        (click)="selectProduct(product)"
+      >
+        {{ productLabel(product) }}{{ product.activo ? '' : ' (inactivo)' }}
+      </div>
+      <p *ngIf="filteredProducts.length === 0" class="px-3 py-2 text-sm font-normal text-slate-500 dark:text-slate-400" role="status">
+        No hay productos que coincidan con la búsqueda.
+      </p>
+    </div>
+  </div>
+</div>

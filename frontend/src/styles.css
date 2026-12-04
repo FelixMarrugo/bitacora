@@ -38,11 +38,30 @@
   }
 }
 
+:root {
+  --theme-danger: #dc2626;
+  --dashboard-hero-foreground: #ffffff;
+  --dashboard-chart-primary: #38bdf8;
+  --dashboard-chart-secondary: #7dd3fc;
+  --dashboard-chart-tertiary: #bae6fd;
+  --dashboard-chart-line: #e0f2fe;
+  --dashboard-chart-pending: #fde68a;
+  --dashboard-chart-entered: #059669;
+}
+
 html {
   color-scheme: light;
 }
 
 html.dark {
+  --theme-danger: #e11d48;
+  --dashboard-hero-foreground: #f8fafc;
+  --dashboard-chart-primary: #7dd3fc;
+  --dashboard-chart-secondary: #bae6fd;
+  --dashboard-chart-tertiary: #e0f2fe;
+  --dashboard-chart-line: #f0f9ff;
+  --dashboard-chart-pending: #fbbf24;
+  --dashboard-chart-entered: #34d399;
   color-scheme: dark;
   background: #0f172a;
 }

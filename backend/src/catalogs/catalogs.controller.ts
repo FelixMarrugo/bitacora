@@ -11,8 +11,8 @@ import {
 } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { CatalogsService } from './catalogs.service';
+import { CatalogActiveQueryDto, CatalogProductsQueryDto } from './dto/catalog-query.dto';
 import { CreateCatalogItemDto, UpdateCatalogItemDto } from './dto/catalog-item.dto';
-import { ProductCategory } from './product-category.enum';
 import { CreateSupplierDto, UpdateSupplierDto } from './dto/supplier.dto';
 
 @Controller('catalogs')
@@ -21,8 +21,8 @@ export class CatalogsController {
   constructor(private readonly catalogsService: CatalogsService) {}
 
   @Get('suppliers')
-  findSuppliers(@Query('active') active?: string) {
-    return this.catalogsService.findSuppliers(active === 'true');
+  findSuppliers(@Query() query: CatalogActiveQueryDto) {
+    return this.catalogsService.findSuppliers(query.active ?? false);
   }
 
   @Post('suppliers')
@@ -36,11 +36,8 @@ export class CatalogsController {
   }
 
   @Get('products')
-  findProducts(
-    @Query('active') active?: string,
-    @Query('category') category?: ProductCategory
-  ) {
-    return this.catalogsService.findProducts(active === 'true', category);
+  findProducts(@Query() query: CatalogProductsQueryDto) {
+    return this.catalogsService.findProducts(query.active ?? false, query.category);
   }
 
   @Post('products')

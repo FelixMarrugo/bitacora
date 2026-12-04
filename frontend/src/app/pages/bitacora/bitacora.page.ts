@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { IonicModule } from '@ionic/angular/lazy';
 import Swal from 'sweetalert2';
+import { ProductPickerComponent } from '../../components/product-picker/product-picker.component';
 import { ApiService } from '../../services/api.service';
 import {
   catalogProductLabel,
@@ -18,7 +19,7 @@ import { isValidQuantity } from '../../utils/quantity';
 @Component({
   selector: 'app-bitacora',
   standalone: true,
-  imports: [CommonModule, IonicModule, FormsModule, RouterLink],
+  imports: [CommonModule, IonicModule, FormsModule, ProductPickerComponent, RouterLink],
   templateUrl: './bitacora.page.html'
 })
 export class BitacoraPage implements OnInit {
@@ -99,14 +100,14 @@ export class BitacoraPage implements OnInit {
     this.entry.productos?.splice(index, 1);
   }
 
-  isProductSelected(productName: string, currentIndex: number): boolean {
-    return !!this.entry.productos?.some(
-      (item, index) => index !== currentIndex && item.producto === productName
-    );
-  }
-
   productLabel(product: CatalogoItem): string {
     return catalogProductLabel(product);
+  }
+
+  otherProductNames(currentIndex: number): string[] {
+    return (this.entry.productos ?? [])
+      .filter((_, index) => index !== currentIndex)
+      .map((item) => item.producto);
   }
 
   selectSupplier(razonSocial: string): void {
@@ -205,9 +206,9 @@ export class BitacoraPage implements OnInit {
     }
 
     this.apiService.verifyPurchaseOrder(this.entry.ordenCompra).subscribe({
-      next: (response: any) => {
-        this.entry.yaIngresadoErp = !!response?.yaIngresadoErp;
-        this.statusMessage = response?.message ?? 'Orden verificada.';
+      next: (response) => {
+        this.entry.yaIngresadoErp = response.yaIngresadoErp;
+        this.statusMessage = response.message;
       },
       error: () => {
         this.entry.yaIngresadoErp = false;

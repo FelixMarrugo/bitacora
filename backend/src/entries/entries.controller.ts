@@ -12,6 +12,7 @@ import {
 } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { CreateEntryDto } from './dto/create-entry.dto';
+import { EntryQueryDto } from './dto/entry-query.dto';
 import { UpdateEntryDto } from './dto/update-entry.dto';
 import { EntriesService } from './entries.service';
 
@@ -26,8 +27,8 @@ export class EntriesController {
   }
 
   @Get()
-  findAll(@Query('month') month?: string) {
-    return this.entriesService.findAll(month);
+  findAll(@Query() query: EntryQueryDto) {
+    return this.entriesService.findAll(query.month);
   }
 
   @Get(':id')

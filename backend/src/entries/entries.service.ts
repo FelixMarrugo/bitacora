@@ -107,16 +107,20 @@ export class EntriesService {
   }
 
   async verifyPurchaseOrder(ordenCompra: string) {
-    const isRegistered = !!(await this.entryRepository.findOne({
+    const entry = await this.entryRepository.findOne({
       where: { ordenCompra }
-    }));
+    });
+    const isRegistered = !!entry;
+    const yaIngresadoErp = !!entry?.yaIngresadoErp;
 
     return {
       valid: isRegistered,
-      yaIngresadoErp: isRegistered,
-      message: isRegistered
-        ? 'La orden de compra ya se encuentra registrada en el sistema.'
-        : 'La orden de compra no existe o aún no fue ingresada.'
+      yaIngresadoErp,
+      message: !entry
+        ? 'La orden de compra no se encontró en el sistema.'
+        : yaIngresadoErp
+          ? 'La orden de compra ya fue ingresada al ERP.'
+          : 'La orden existe, pero está pendiente de ingreso al ERP.'
     };
   }
 }

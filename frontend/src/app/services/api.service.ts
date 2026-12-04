@@ -1,11 +1,13 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 import {
   CatalogoItem,
   EntradaBitacora,
   ProveedorCatalogoItem
 } from '../models/entrada.model';
+import { DashboardSummary, PurchaseOrderVerification } from '../models/api-response.model';
 import {
   InsumoInventario,
   BolsaInventario,
@@ -26,11 +28,11 @@ export class ApiService {
     private readonly mockDataService: MockDataService
   ) {}
 
-  getDashboard() {
+  getDashboard(): Observable<DashboardSummary> {
     if (environment.useMockData) {
       return this.mockDataService.getDashboard();
     }
-    return this.http.get(`${environment.apiUrl}/dashboard`);
+    return this.http.get<DashboardSummary>(`${environment.apiUrl}/dashboard`);
   }
 
   getInventoryBags(activeOnly = true) {
@@ -73,11 +75,13 @@ export class ApiService {
     return this.http.delete<{ deleted: boolean; id: number }>(`${environment.apiUrl}/entries/${id}`);
   }
 
-  verifyPurchaseOrder(ordenCompra: string) {
+  verifyPurchaseOrder(ordenCompra: string): Observable<PurchaseOrderVerification> {
     if (environment.useMockData) {
       return this.mockDataService.verifyPurchaseOrder(ordenCompra);
     }
-    return this.http.get(`${environment.apiUrl}/entries/verify-po/${ordenCompra}`);
+    return this.http.get<PurchaseOrderVerification>(
+      `${environment.apiUrl}/entries/verify-po/${encodeURIComponent(ordenCompra)}`
+    );
   }
 
   getSuppliers(activeOnly = false) {

@@ -123,21 +123,14 @@
           </div>
 
           <div *ngFor="let line of entry.productos; let i = index" class="grid grid-cols-2 items-start gap-3 rounded-lg border border-slate-200 p-3 sm:grid-cols-[minmax(0,1fr)_10rem_auto]">
-            <label class="col-span-2 grid min-w-0 gap-1.5 text-sm font-medium text-slate-700 sm:col-span-1">
-              Producto
-              <select
-                class="w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-sky-600 focus:outline-none focus:ring-4 focus:ring-sky-100"
-                [(ngModel)]="line.producto"
-                [name]="'producto-' + i"
-                title="Seleccione un producto del catálogo. No se puede repetir en la misma entrada."
-                required
-              >
-                <option value="">Seleccione un producto</option>
-                <option *ngFor="let product of products" [value]="productLabel(product)" [disabled]="isProductSelected(productLabel(product), i)">
-                  {{ productLabel(product) }}
-                </option>
-              </select>
-            </label>
+            <app-product-picker
+              class="col-span-2 min-w-0 sm:col-span-1"
+              [inputId]="'entry-product-search-' + i"
+              [products]="products"
+              [(selectedProduct)]="line.producto"
+              [excludedProducts]="otherProductNames(i)"
+              [disabled]="isLoadingCatalogs || products.length === 0"
+            ></app-product-picker>
             <label class="grid min-w-0 gap-1.5 text-sm font-medium text-slate-700">
               Cantidad
               <input
