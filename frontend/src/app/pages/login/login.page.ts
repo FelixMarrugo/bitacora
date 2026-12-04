@@ -13,8 +13,8 @@ import { AuthService } from '../../services/auth.service';
   templateUrl: './login.page.html'
 })
 export class LoginPage {
-  username = 'admin';
-  password = '123456';
+  username = '';
+  password = '';
   isLoading = false;
   errorMessage = '';
 
@@ -23,12 +23,30 @@ export class LoginPage {
     private readonly router: Router
   ) {}
 
+  ionViewWillEnter(): void {
+    this.clearCredentials();
+  }
+
+  ionViewWillLeave(): void {
+    this.clearCredentials();
+  }
+
   login(): void {
-    this.isLoading = true;
     this.errorMessage = '';
+    if (!this.username.trim()) {
+      this.errorMessage = 'Ingresa tu usuario para continuar.';
+      return;
+    }
+    if (!this.password) {
+      this.errorMessage = 'Ingresa tu contraseña para continuar.';
+      return;
+    }
+
+    this.isLoading = true;
 
     this.authService.login({ username: this.username, password: this.password }).subscribe({
       next: ({ access_token, user }) => {
+        this.clearCredentials();
         this.authService.saveSession(access_token, user);
         const username = user.username;
         void Swal.fire({
@@ -54,5 +72,11 @@ export class LoginPage {
         this.isLoading = false;
       }
     });
+  }
+
+  private clearCredentials(): void {
+    this.username = '';
+    this.password = '';
+    this.errorMessage = '';
   }
 }

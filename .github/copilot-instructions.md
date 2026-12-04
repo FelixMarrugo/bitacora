@@ -60,6 +60,8 @@ Estas reglas deben revisarse y cumplirse antes de implementar cualquier funciona
 4. Reutilizar componentes compartidos.
 5. Mantener separadas la presentación y la lógica.
 
+![alt text](image-1.png)
+
 ## 3. NestJS
 
 1. Seguir una arquitectura modular.
