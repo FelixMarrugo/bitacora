@@ -218,6 +218,12 @@ export class MockDataService {
   createEntrada(payload: EntradaBitacora): Observable<EntradaBitacora> {
     const entries = this.getEntries();
     const created = this.normalizeEntry({ ...payload, id: this.nextId++ });
+    if (created.yaIngresadoErp && !this.hasErpDetails(created)) {
+      return throwError(() => new Error(
+        'Para marcar la entrada como ingresada al ERP, complete el consecutivo y el número de facturas.'
+      ));
+    }
+
     entries.push(created);
     this.saveEntries(entries);
     return of(this.copyEntry(created));
@@ -230,7 +236,22 @@ export class MockDataService {
       return of({} as EntradaBitacora);
     }
 
-    entries[index] = this.normalizeEntry({ ...entries[index], ...payload, id });
+    const current = entries[index];
+    const updated = this.normalizeEntry({ ...current, ...payload, id });
+    const erpDetailsChanged =
+      this.normalizeErpDetail(updated.consecutivoErp) !== this.normalizeErpDetail(current.consecutivoErp) ||
+      this.normalizeErpDetail(updated.numeroFacturas) !== this.normalizeErpDetail(current.numeroFacturas);
+    if (
+      updated.yaIngresadoErp &&
+      (!current.yaIngresadoErp || erpDetailsChanged) &&
+      !this.hasErpDetails(updated)
+    ) {
+      return throwError(() => new Error(
+        'Para marcar la entrada como ingresada al ERP, complete el consecutivo y el número de facturas.'
+      ));
+    }
+
+    entries[index] = updated;
     this.saveEntries(entries);
     return of(this.copyEntry(entries[index]));
   }
@@ -374,17 +395,35 @@ export class MockDataService {
   }
 
   private normalizeEntry(entry: EntradaBitacora): EntradaBitacora {
+    const normalizedEntry: EntradaBitacora = {
+      ...entry,
+      ...(entry.consecutivoErp !== undefined && {
+        consecutivoErp: this.normalizeErpDetail(entry.consecutivoErp)
+      }),
+      ...(entry.numeroFacturas !== undefined && {
+        numeroFacturas: this.normalizeErpDetail(entry.numeroFacturas)
+      })
+    };
     if (!entry.productos?.length) {
-      return { ...entry };
+      return normalizedEntry;
     }
 
     const productos = entry.productos.map((item) => ({ ...item }));
     return {
-      ...entry,
+      ...normalizedEntry,
       productos,
       producto: productos.map((item) => item.producto).join(', '),
       cantidad: productos.reduce((total, item) => total + Number(item.cantidad), 0)
     };
+  }
+
+  private normalizeErpDetail(value?: string | null): string | null {
+    return value?.trim() || null;
+  }
+
+  private hasErpDetails(entry: EntradaBitacora): boolean {
+    return !!this.normalizeErpDetail(entry.consecutivoErp) &&
+      !!this.normalizeErpDetail(entry.numeroFacturas);
   }
 
   private copyEntry(entry: EntradaBitacora): EntradaBitacora {

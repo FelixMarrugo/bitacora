@@ -7,7 +7,15 @@ import { EntriesPage } from './entries.page';
 
 describe('EntriesPage', () => {
   const entries: EntradaBitacora[] = [
-    { id: 1, fecha: '2026-11-30', proveedor: 'Proveedor A', hora: '08:00:00', yaIngresadoErp: true },
+    {
+      id: 1,
+      fecha: '2026-11-30',
+      proveedor: 'Proveedor A',
+      hora: '08:00:00',
+      yaIngresadoErp: true,
+      consecutivoErp: 'ERP-0001',
+      numeroFacturas: 'FAC-9988'
+    },
     { id: 2, fecha: '2026-11-29', proveedor: 'Proveedor B', hora: '09:00:00', yaIngresadoErp: false },
     { id: 3, fecha: '2026-11-27', proveedor: 'Proveedor B', hora: '10:00:00', yaIngresadoErp: false }
   ];
@@ -53,5 +61,17 @@ describe('EntriesPage', () => {
 
     expect(page.visibleEntries.map((entry) => entry.id)).toEqual([2]);
     expect(page.summary).toEqual({ entradas: 1, pendientes: 1, enErp: 0 });
+  });
+
+  it('finds entries by ERP consecutive and invoice references', () => {
+    const fixture = TestBed.createComponent(EntriesPage);
+    const page = fixture.componentInstance;
+    page.loadEntries();
+
+    page.entrySearch = 'FAC-9988';
+    expect(page.visibleEntries.map((entry) => entry.id)).toEqual([1]);
+
+    page.entrySearch = 'ERP-0001';
+    expect(page.visibleEntries.map((entry) => entry.id)).toEqual([1]);
   });
 });

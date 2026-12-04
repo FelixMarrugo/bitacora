@@ -46,6 +46,12 @@ export class Entry {
   @Column({ type: 'boolean', default: false })
   yaIngresadoErp: boolean;
 
+  @Column({ type: 'varchar', length: 120, nullable: true })
+  consecutivoErp?: string | null;
+
+  @Column({ type: 'varchar', length: 500, nullable: true })
+  numeroFacturas?: string | null;
+
   @Column({ type: 'text', nullable: true })
   observaciones?: string;
 

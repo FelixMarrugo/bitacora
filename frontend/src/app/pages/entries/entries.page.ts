@@ -37,7 +37,7 @@ export class EntriesPage {
     const searchTerm = this.entrySearch.trim().toLocaleLowerCase();
 
     return this.filteredEntries.filter((entry) => {
-      const matchesSearch = `${entry.proveedor} ${entry.proveedorNit ?? ''} ${this.productSummary(entry)} ${entry.ordenCompra ?? ''}`
+      const matchesSearch = `${entry.proveedor} ${entry.proveedorNit ?? ''} ${this.productSummary(entry)} ${entry.ordenCompra ?? ''} ${entry.consecutivoErp ?? ''} ${entry.numeroFacturas ?? ''}`
         .toLocaleLowerCase()
         .includes(searchTerm);
       const matchesErp = this.erpFilter === 'all'

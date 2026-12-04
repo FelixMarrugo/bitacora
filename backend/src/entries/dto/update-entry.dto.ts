@@ -81,5 +81,15 @@ export class UpdateEntryDto {
 
   @IsOptional()
   @IsString()
+  @MaxLength(120)
+  consecutivoErp?: string | null;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  numeroFacturas?: string | null;
+
+  @IsOptional()
+  @IsString()
   observaciones?: string;
 }

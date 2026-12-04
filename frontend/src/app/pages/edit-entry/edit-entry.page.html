@@ -91,7 +91,7 @@
         </label>
       </section>
 
-      <label class="flex items-center gap-3 rounded-lg border border-slate-200 px-4 py-3 text-sm font-medium text-slate-700 lg:col-span-2">
+      <label class="flex items-center gap-3 rounded-lg border border-slate-200 px-4 py-3 text-sm font-medium text-slate-700 dark:border-slate-700 dark:text-slate-200 lg:col-span-2">
         <input class="h-4 w-4 rounded border-slate-300 text-sky-700 focus:ring-sky-600" type="checkbox" [(ngModel)]="entry.yaIngresadoErp" name="yaIngresadoErp" title="Marque si la mercancía ya fue registrada en el ERP.">
         Ingresado al ERP
       </label>
@@ -102,6 +102,40 @@
       >
         Verificar orden
       </button>
+
+      <section class="grid gap-4 sm:col-span-2 sm:grid-cols-2 lg:col-span-3" aria-label="Datos del registro en el ERP">
+        <label class="grid min-w-0 gap-1.5 text-sm font-medium text-slate-700 dark:text-slate-200">
+          Consecutivo de entrada al ERP
+          <input
+            class="min-h-11 w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-sky-600 focus:outline-none focus:ring-4 focus:ring-sky-100 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-sky-400 dark:focus:ring-sky-900"
+            type="text"
+            [(ngModel)]="entry.consecutivoErp"
+            name="consecutivoErp"
+            maxlength="120"
+            placeholder="Consecutivo asignado por el ERP"
+            title="Dato requerido al ingresar la entrada al ERP. Los registros históricos sin este dato se pueden conservar sin cambios."
+            [required]="requiresErpDetails"
+            aria-describedby="edit-erp-entry-details-help"
+          >
+        </label>
+        <label class="grid min-w-0 gap-1.5 text-sm font-medium text-slate-700 dark:text-slate-200">
+          Número de facturas
+          <input
+            class="min-h-11 w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-sky-600 focus:outline-none focus:ring-4 focus:ring-sky-100 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-sky-400 dark:focus:ring-sky-900"
+            type="text"
+            [(ngModel)]="entry.numeroFacturas"
+            name="numeroFacturas"
+            maxlength="500"
+            placeholder="Número(s) o referencia(s) de factura"
+            title="Dato requerido al ingresar la entrada al ERP. Los registros históricos sin este dato se pueden conservar sin cambios."
+            [required]="requiresErpDetails"
+            aria-describedby="edit-erp-entry-details-help"
+          >
+        </label>
+        <p id="edit-erp-entry-details-help" class="text-xs text-slate-500 dark:text-slate-400 sm:col-span-2">
+          Ambos datos son obligatorios al marcar una entrada pendiente como ingresada al ERP; puedes separar varias facturas con comas.
+        </p>
+      </section>
 
       <section class="grid gap-4 sm:col-span-2 lg:col-span-3" aria-label="Productos recibidos">
         <div class="flex flex-wrap items-center justify-between gap-3">

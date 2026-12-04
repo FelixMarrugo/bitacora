@@ -85,6 +85,34 @@ describe('MockDataService catalogs and product lines', () => {
     expect(persistedEntry.cantidad).toBe(15);
   });
 
+  it('requires ERP references on new ERP entries but preserves legacy entries without references', async () => {
+    const pendingEntry = await firstValueFrom(service.getEntrada(2));
+
+    await expectAsync(firstValueFrom(service.updateEntrada(pendingEntry.id!, {
+      yaIngresadoErp: true
+    }))).toBeRejectedWithError(/consecutivo y el número de facturas/);
+
+    const completedEntry = await firstValueFrom(service.updateEntrada(pendingEntry.id!, {
+      yaIngresadoErp: true,
+      consecutivoErp: ' ERP-25 ',
+      numeroFacturas: 'FAC-10, FAC-11'
+    }));
+    expect(completedEntry).toEqual(jasmine.objectContaining({
+      yaIngresadoErp: true,
+      consecutivoErp: 'ERP-25',
+      numeroFacturas: 'FAC-10, FAC-11'
+    }));
+
+    const legacyEntry = await firstValueFrom(service.getEntrada(1));
+    expect(legacyEntry.consecutivoErp).toBeUndefined();
+    expect(legacyEntry.numeroFacturas).toBeUndefined();
+    const updatedLegacyEntry = await firstValueFrom(service.updateEntrada(1, {
+      observaciones: 'Se conserva el registro histórico'
+    }));
+    expect(updatedLegacyEntry.consecutivoErp).toBeUndefined();
+    expect(updatedLegacyEntry.numeroFacturas).toBeUndefined();
+  });
+
   it('migrates existing name-only suppliers to legal-name records', async () => {
     localStorage.setItem('bitacora.mock.suppliers', JSON.stringify([
       { id: 20, nombre: 'Proveedor anterior', activo: true }

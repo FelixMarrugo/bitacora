@@ -105,9 +105,9 @@
               class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-sky-600 focus:outline-none focus:ring-4 focus:ring-sky-100"
               type="search"
               [(ngModel)]="entrySearch"
-              placeholder="Buscar proveedor, producto u orden"
-              aria-label="Buscar proveedor, producto u orden"
-              title="Escribe todo o parte del proveedor, producto o número de orden."
+              placeholder="Buscar proveedor, producto, orden o ERP"
+              aria-label="Buscar proveedor, producto, orden o datos del ERP"
+              title="Escribe todo o parte del proveedor, producto, número de orden, consecutivo ERP o referencia de factura."
             >
           </label>
           <label class="grid gap-1 text-xs font-medium text-slate-600">
@@ -137,7 +137,7 @@
       </div>
 
       <div *ngIf="!isLoadingEntries" class="hidden overflow-x-auto md:block">
-        <table class="w-full min-w-[900px] text-left text-sm text-slate-600">
+        <table class="w-full min-w-[1180px] text-left text-sm text-slate-600">
           <thead class="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-600">
             <tr>
               <th class="px-5 py-3.5" scope="col">Fecha</th>
@@ -146,12 +146,14 @@
               <th class="px-5 py-3.5" scope="col">Hora</th>
               <th class="px-5 py-3.5" scope="col">Orden</th>
               <th class="px-5 py-3.5" scope="col">Estado ERP</th>
+              <th class="px-5 py-3.5" scope="col">Consecutivo ERP</th>
+              <th class="px-5 py-3.5" scope="col">Número de facturas</th>
               <th class="px-5 py-3.5" scope="col">Acciones</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-100">
             <tr *ngIf="visibleEntries.length === 0">
-              <td colspan="7" class="px-5 py-12 text-center text-sm text-slate-500">
+              <td colspan="9" class="px-5 py-12 text-center text-sm text-slate-500">
                 No hay entradas que coincidan con los filtros seleccionados.
               </td>
             </tr>
@@ -185,6 +187,8 @@
                   {{ entry.yaIngresadoErp ? 'Ingresado' : 'Pendiente' }}
                 </span>
               </td>
+              <td class="max-w-48 break-words px-5 py-4">{{ entry.consecutivoErp || 'Sin registrar' }}</td>
+              <td class="max-w-56 break-words px-5 py-4">{{ entry.numeroFacturas || 'Sin registrar' }}</td>
               <td class="whitespace-nowrap px-5 py-4">
                 <div class="flex items-center gap-2">
                   <button
@@ -253,6 +257,17 @@
               <span>{{ totalQuantity(entry) }}</span>
             </div>
           </div>
+
+          <dl *ngIf="entry.consecutivoErp || entry.numeroFacturas" class="grid gap-2 rounded-lg bg-slate-50 p-3 text-sm dark:bg-slate-800">
+            <div *ngIf="entry.consecutivoErp" class="grid grid-cols-[minmax(0,8rem)_minmax(0,1fr)] gap-2">
+              <dt class="text-slate-500 dark:text-slate-400">Consecutivo ERP</dt>
+              <dd class="break-words font-medium text-slate-900 dark:text-slate-100">{{ entry.consecutivoErp }}</dd>
+            </div>
+            <div *ngIf="entry.numeroFacturas" class="grid grid-cols-[minmax(0,8rem)_minmax(0,1fr)] gap-2">
+              <dt class="text-slate-500 dark:text-slate-400">Facturas</dt>
+              <dd class="break-words font-medium text-slate-900 dark:text-slate-100">{{ entry.numeroFacturas }}</dd>
+            </div>
+          </dl>
 
           <div class="flex items-center justify-between gap-3">
             <p class="text-sm text-slate-600">Orden: <span class="font-semibold text-slate-900">{{ entry.ordenCompra || 'N/A' }}</span></p>

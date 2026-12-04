@@ -16,8 +16,13 @@ export class EntriesService {
     const productos = dto.productos ? this.normalizeProducts(dto.productos) : undefined;
     const productNames = productos?.map((item) => item.producto);
     const totalQuantity = productos ? this.calculateTotalQuantity(productos) : undefined;
+    const consecutivoErp = this.normalizeErpDetail(dto.consecutivoErp);
+    const numeroFacturas = this.normalizeErpDetail(dto.numeroFacturas);
+    this.validateErpDetails(dto.yaIngresadoErp ?? false, consecutivoErp, numeroFacturas);
     const entity = this.entryRepository.create({
       ...dto,
+      consecutivoErp,
+      numeroFacturas,
       ...(productos && {
         productos,
         producto: productNames?.join(', ').slice(0, 200),
@@ -61,13 +66,29 @@ export class EntriesService {
   async update(id: number, dto: UpdateEntryDto) {
     const entry = await this.findOne(id);
     const productos = dto.productos ? this.normalizeProducts(dto.productos) : undefined;
+    const consecutivoErp = dto.consecutivoErp === undefined
+      ? this.normalizeErpDetail(entry.consecutivoErp)
+      : this.normalizeErpDetail(dto.consecutivoErp);
+    const numeroFacturas = dto.numeroFacturas === undefined
+      ? this.normalizeErpDetail(entry.numeroFacturas)
+      : this.normalizeErpDetail(dto.numeroFacturas);
+    const yaIngresadoErp = dto.yaIngresadoErp ?? entry.yaIngresadoErp;
+    const erpDetailsChanged =
+      consecutivoErp !== this.normalizeErpDetail(entry.consecutivoErp) ||
+      numeroFacturas !== this.normalizeErpDetail(entry.numeroFacturas);
+
+    if (yaIngresadoErp && (!entry.yaIngresadoErp || erpDetailsChanged)) {
+      this.validateErpDetails(yaIngresadoErp, consecutivoErp, numeroFacturas);
+    }
 
     Object.assign(entry, dto, productos ? {
       productos,
       producto: productos.map((item) => item.producto).join(', ').slice(0, 200),
       cantidad: this.calculateTotalQuantity(productos)
     } : {}, {
-      yaIngresadoErp: dto.yaIngresadoErp ?? entry.yaIngresadoErp
+      yaIngresadoErp,
+      consecutivoErp,
+      numeroFacturas
     });
 
     return this.entryRepository.save(entry);
@@ -97,6 +118,22 @@ export class EntriesService {
     }
 
     return total;
+  }
+
+  private normalizeErpDetail(value?: string | null): string | null {
+    return value?.trim() || null;
+  }
+
+  private validateErpDetails(
+    yaIngresadoErp: boolean,
+    consecutivoErp: string | null,
+    numeroFacturas: string | null
+  ): void {
+    if (yaIngresadoErp && (!consecutivoErp || !numeroFacturas)) {
+      throw new BadRequestException(
+        'Para marcar la entrada como ingresada al ERP, complete el consecutivo y el número de facturas.'
+      );
+    }
   }
 
   async remove(id: number) {

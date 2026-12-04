@@ -23,6 +23,8 @@ export interface EntradaBitacora {
   hora: string;
   ordenCompra?: string;
   yaIngresadoErp?: boolean;
+  consecutivoErp?: string | null;
+  numeroFacturas?: string | null;
   observaciones?: string;
 }
 

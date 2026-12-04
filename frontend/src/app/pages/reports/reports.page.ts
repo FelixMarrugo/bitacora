@@ -178,6 +178,8 @@ export class ReportsPage implements OnInit {
           Cantidad: Number(line.cantidad),
           'Orden de compra': entry.ordenCompra ?? '',
           Estado: entry.yaIngresadoErp ? 'Ingresada al ERP' : 'Pendiente',
+          'Consecutivo de entrada al ERP': entry.consecutivoErp ?? '',
+          'Número de facturas': entry.numeroFacturas ?? '',
           Observaciones: entry.observaciones ?? ''
         }));
       })

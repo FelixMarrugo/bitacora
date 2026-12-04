@@ -17,7 +17,9 @@ Aplicación full-stack para registrar recepciones de mercancía, consultar órde
 - Registro de recepciones con un proveedor seleccionado y múltiples productos, cada uno con cantidad positiva de hasta tres decimales.
 - Edición de entradas desde una página dedicada; al guardar, confirma el cambio y vuelve a Entradas.
 - Eliminación con confirmación antes de ejecutar la acción.
-- Datos de cada entrada: fecha, proveedor, productos y cantidades, hora, orden de compra, estado ERP y observaciones.
+- Datos de cada entrada: fecha, proveedor, productos y cantidades, hora, orden de compra, estado ERP y observaciones. Al marcar una entrada como ingresada al ERP, se solicitan el consecutivo asignado y el número o referencia de las facturas.
+- La migración de facturas completa `numeroFacturas` solo cuando encuentra referencias numéricas explícitas junto a la palabra “factura” en las observaciones y el campo aún está vacío; conserva las observaciones y deja intactos los casos ambiguos.
+- Los informes Excel de entradas incluyen el consecutivo ERP y las referencias de factura; las entradas históricas sin esos datos se exportan con las columnas vacías.
 - Mensajes de éxito, error y confirmación con SweetAlert2.
 - Modo de prueba con datos de ejemplo persistidos en el almacenamiento local del navegador (`localStorage`).
 - En modo de prueba, las contraseñas de usuarios se derivan con PBKDF2 antes de guardarse en `localStorage`.
@@ -145,6 +147,8 @@ DB_SYNCHRONIZE=true
 La migración `UnifiedProductCatalogSchema` se ejecuta automáticamente, incluso con `DB_SYNCHRONIZE=false`. En el primer inicio con esta versión elimina los inventarios existentes y sus líneas (datos de prueba). Luego, los catálogos antiguos de rollos e insumos se copian al catálogo unificado. Si hay nombres de rollos ambiguos, se agrega el ancho al nombre para distinguirlos y se dejan separados de la materia prima coincidente. Conserva una copia de seguridad de la base de datos antes del primer inicio con esta versión.
 
 La migración `AddBagsCategory` reclasifica como bolsas los productos actuales de categoría rollo cuyo nombre contiene “bolsa”, asigna 10 unidades por paquete y traslada sus conteos históricos a líneas de bolsas, incluyendo el peso anterior solo como referencia. Las bolsas nuevas se administran desde Catálogos; en Inventario se registra la cantidad de paquetes.
+
+La migración `AddErpEntryDetails` agrega de forma aditiva columnas anulables para el consecutivo ERP y las referencias de facturas. No actualiza ni completa registros existentes; los datos históricos permanecen sin cambios y se muestran vacíos en las nuevas columnas del Excel.
 
 Si la tabla de usuarios está vacía, el backend crea una cuenta inicial: `admin` / `123456`. Las contraseñas de cuentas nuevas se almacenan derivadas con scrypt; el hash no forma parte de las respuestas de la API.
 

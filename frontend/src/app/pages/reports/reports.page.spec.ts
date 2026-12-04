@@ -24,6 +24,8 @@ describe('ReportsPage', () => {
       hora: '08:00:00',
       proveedor: 'Proveedor A',
       yaIngresadoErp: true,
+      consecutivoErp: 'ERP-0001',
+      numeroFacturas: 'FAC-100, FAC-101',
       productos: [{ producto: 'Harina', cantidad: 10 }, { producto: 'Rollo azul', cantidad: 2 }]
     },
     {
@@ -130,6 +132,10 @@ describe('ReportsPage', () => {
     expect(sheets[0].rows.length).toBe(3);
     expect(sheets[0].rows.map((row) => row['Producto'])).toEqual(['Harina', 'Rollo azul', 'Bolsa']);
     expect(sheets[0].rows[0]['Estado']).toBe('Ingresada al ERP');
+    expect(sheets[0].rows[0]['Consecutivo de entrada al ERP']).toBe('ERP-0001');
+    expect(sheets[0].rows[0]['Número de facturas']).toBe('FAC-100, FAC-101');
+    expect(sheets[0].rows[2]['Consecutivo de entrada al ERP']).toBe('');
+    expect(sheets[0].rows[2]['Número de facturas']).toBe('');
   });
 
   it('exports catalog creation dates and all product details', () => {

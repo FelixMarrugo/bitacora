@@ -35,6 +35,8 @@ export class EditEntryPage implements OnInit {
     hora: '',
     ordenCompra: '',
     yaIngresadoErp: false,
+    consecutivoErp: '',
+    numeroFacturas: '',
     observaciones: ''
   };
 
@@ -43,6 +45,9 @@ export class EditEntryPage implements OnInit {
   notFound = false;
   loadError = false;
   statusMessage = '';
+  private originalErpStatus = false;
+  private originalConsecutivoErp: string | null = null;
+  private originalNumeroFacturas: string | null = null;
   suppliers: ProveedorCatalogoItem[] = [];
   products: CatalogoItem[] = [];
   supplierSearch = '';
@@ -51,6 +56,21 @@ export class EditEntryPage implements OnInit {
 
   get filteredSuppliers(): ProveedorCatalogoItem[] {
     return filterSuppliersByName(this.suppliers, this.supplierSearch);
+  }
+
+  get requiresErpDetails(): boolean {
+    const currentConsecutive = this.entry.consecutivoErp?.trim() || null;
+    const currentInvoices = this.entry.numeroFacturas?.trim() || null;
+    const detailsChanged =
+      currentConsecutive !== this.originalConsecutivoErp ||
+      currentInvoices !== this.originalNumeroFacturas;
+
+    return !!this.entry.yaIngresadoErp && (
+      !this.originalErpStatus ||
+      detailsChanged ||
+      !!currentConsecutive ||
+      !!currentInvoices
+    );
   }
 
   constructor(
@@ -82,8 +102,13 @@ export class EditEntryPage implements OnInit {
           producto: entry.producto ?? '',
           proveedorNit: entry.proveedorNit ?? '',
           cantidad: Number(entry.cantidad ?? 0),
-          yaIngresadoErp: !!entry.yaIngresadoErp
+          yaIngresadoErp: !!entry.yaIngresadoErp,
+          consecutivoErp: entry.consecutivoErp ?? '',
+          numeroFacturas: entry.numeroFacturas ?? ''
         };
+        this.originalErpStatus = this.entry.yaIngresadoErp ?? false;
+        this.originalConsecutivoErp = this.entry.consecutivoErp?.trim() || null;
+        this.originalNumeroFacturas = this.entry.numeroFacturas?.trim() || null;
         this.supplierSearch = this.entry.proveedor;
         this.ensureCurrentCatalogValues();
       },
@@ -289,6 +314,8 @@ export class EditEntryPage implements OnInit {
       !this.entry.fecha ||
       !this.entry.proveedor.trim() ||
       !this.entry.hora ||
+      (this.requiresErpDetails &&
+        (!this.entry.consecutivoErp?.trim() || !this.entry.numeroFacturas?.trim())) ||
       products.length === 0 ||
       products.some((item) =>
         !item.producto.trim() ||
@@ -296,7 +323,10 @@ export class EditEntryPage implements OnInit {
       ) ||
       new Set(products.map((item) => item.producto.toLocaleLowerCase())).size !== products.length
     ) {
-      this.statusMessage = 'Complete fecha, proveedor, hora y al menos un producto con cantidad válida.';
+      this.statusMessage = this.requiresErpDetails &&
+        (!this.entry.consecutivoErp?.trim() || !this.entry.numeroFacturas?.trim())
+        ? 'Complete el consecutivo de entrada al ERP y el número de facturas.'
+        : 'Complete fecha, proveedor, hora y al menos un producto con cantidad válida.';
       return;
     }
 
@@ -309,6 +339,8 @@ export class EditEntryPage implements OnInit {
       hora: this.entry.hora,
       ordenCompra: this.entry.ordenCompra,
       yaIngresadoErp: this.entry.yaIngresadoErp,
+      consecutivoErp: this.entry.consecutivoErp?.trim() || null,
+      numeroFacturas: this.entry.numeroFacturas?.trim() || null,
       observaciones: this.entry.observaciones,
       productos: products.map((item) => ({
         producto: item.producto,

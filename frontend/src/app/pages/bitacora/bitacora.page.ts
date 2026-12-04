@@ -33,6 +33,8 @@ export class BitacoraPage implements OnInit {
     hora: new Date().toLocaleTimeString('es-ES', { hour12: false }),
     ordenCompra: '',
     yaIngresadoErp: false,
+    consecutivoErp: '',
+    numeroFacturas: '',
     observaciones: ''
   };
 
@@ -47,6 +49,10 @@ export class BitacoraPage implements OnInit {
 
   get filteredSuppliers(): ProveedorCatalogoItem[] {
     return filterSuppliersByName(this.suppliers, this.supplierSearch);
+  }
+
+  get requiresErpDetails(): boolean {
+    return !!this.entry.yaIngresadoErp;
   }
 
   constructor(
@@ -228,6 +234,13 @@ export class BitacoraPage implements OnInit {
       return;
     }
     if (
+      this.requiresErpDetails &&
+      (!this.entry.consecutivoErp?.trim() || !this.entry.numeroFacturas?.trim())
+    ) {
+      this.statusMessage = 'Complete el consecutivo de entrada al ERP y el número de facturas.';
+      return;
+    }
+    if (
       products.length === 0 ||
       products.some((item) =>
         !this.products.some((product) => this.productLabel(product) === item.producto) ||
@@ -245,7 +258,9 @@ export class BitacoraPage implements OnInit {
       productos: products.map((item: EntradaProducto) => ({
         producto: item.producto,
         cantidad: Number(item.cantidad)
-      }))
+      })),
+      consecutivoErp: this.entry.consecutivoErp?.trim() || null,
+      numeroFacturas: this.entry.numeroFacturas?.trim() || null
     };
 
     this.apiService.createEntrada(payload).subscribe({

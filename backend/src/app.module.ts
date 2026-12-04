@@ -9,6 +9,8 @@ import { CatalogsModule } from './catalogs/catalogs.module';
 import { InventoryModule } from './inventory/inventory.module';
 import { UnifiedProductCatalogSchema1796083200000 } from './migrations/1796083200000-UnifiedProductCatalogSchema';
 import { AddBagsCategory1796338860000 } from './migrations/1796338860000-AddBagsCategory';
+import { AddErpEntryDetails1796354400000 } from './migrations/1796354400000-AddErpEntryDetails';
+import { BackfillInvoiceNumbersFromObservations1796355000000 } from './migrations/1796355000000-BackfillInvoiceNumbersFromObservations';
 
 @Module({
   imports: [
@@ -29,7 +31,9 @@ import { AddBagsCategory1796338860000 } from './migrations/1796338860000-AddBags
         autoLoadEntities: true,
         migrations: [
           UnifiedProductCatalogSchema1796083200000,
-          AddBagsCategory1796338860000
+          AddBagsCategory1796338860000,
+          AddErpEntryDetails1796354400000,
+          BackfillInvoiceNumbersFromObservations1796355000000
         ],
         migrationsRun: true,
         synchronize: configService.get<boolean>('DB_SYNCHRONIZE', true),
