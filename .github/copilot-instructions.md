@@ -55,7 +55,7 @@ Estas reglas deben revisarse y cumplirse antes de implementar cualquier funciona
 ## 2. Angular
 
 1. Utilizar componentes standalone.
-2. Tipar completamente el código TypeScript.
+2. Tipar completamente el código TypeScript. 
 3. Evitar `any`.
 4. Reutilizar componentes compartidos.
 5. Mantener separadas la presentación y la lógica.
