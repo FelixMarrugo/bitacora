@@ -41,6 +41,10 @@ export class UsersPage {
     });
   }
 
+  trackByUserId(_index: number, user: AppUser): number {
+    return user.id;
+  }
+
   loadUsers(): void {
     this.isLoading = true;
     this.userService.getUsers().subscribe({

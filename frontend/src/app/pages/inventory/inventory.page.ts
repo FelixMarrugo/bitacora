@@ -38,6 +38,14 @@ export class InventoryPage implements OnInit {
     this.loadInventories();
   }
 
+  trackByInventoryId(_index: number, inventory: Inventario): number {
+    return inventory.id;
+  }
+
+  trackByBagLineId(index: number, line: Inventario['bagLines'][number]): number | string {
+    return line.id ?? `${line.bagId}-${index}`;
+  }
+
   loadInventories(): void {
     if (this.from && this.to && this.from > this.to) {
       this.statusMessage = 'La fecha inicial no puede ser posterior a la fecha final.';

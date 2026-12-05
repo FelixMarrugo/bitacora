@@ -117,7 +117,7 @@
                     {{ supplierSearch ? 'No hay proveedores que coincidan con la búsqueda.' : 'No hay proveedores registrados.' }}
                   </td>
                 </tr>
-                <tr *ngFor="let item of filteredSuppliers" class="transition-colors hover:bg-slate-50">
+                <tr *ngFor="let item of filteredSuppliers; trackBy: trackBySupplierId" class="transition-colors hover:bg-slate-50">
                   <td class="whitespace-nowrap px-4 py-3">{{ item.nit || 'NIT pendiente' }}</td>
                   <td class="px-4 py-3 font-medium text-slate-900">{{ item.razonSocial }}</td>
                   <td class="px-4 py-3">
@@ -128,7 +128,7 @@
                   <td class="px-4 py-3">
                     <div class="flex justify-end gap-1">
                       <button
-                        class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-sky-700 transition-colors hover:bg-sky-50 focus:outline-none focus:ring-4 focus:ring-sky-100"
+                        class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-sky-700 transition-colors hover:bg-sky-50 focus:outline-none focus:ring-4 focus:ring-sky-100"
                         type="button"
                         [attr.aria-label]="'Editar proveedor ' + item.razonSocial"
                         title="Editar proveedor"
@@ -139,7 +139,7 @@
                         </svg>
                       </button>
                       <button
-                        class="inline-flex h-9 w-9 items-center justify-center rounded-lg transition-colors focus:outline-none focus:ring-4"
+                        class="inline-flex h-11 w-11 items-center justify-center rounded-lg transition-colors focus:outline-none focus:ring-4"
                         [ngClass]="item.activo ? 'text-amber-700 hover:bg-amber-50 focus:ring-amber-100' : 'text-emerald-700 hover:bg-emerald-50 focus:ring-emerald-100'"
                         type="button"
                         [attr.aria-label]="item.activo ? 'Desactivar proveedor' : 'Activar proveedor'"
@@ -184,7 +184,7 @@
             </label>
           </div>
 
-          <section *ngFor="let section of productSections" class="grid min-w-0 gap-3">
+          <section *ngFor="let section of productSections; trackBy: trackByProductSection" class="grid min-w-0 gap-3">
             <div class="flex items-center justify-between gap-3">
               <h3 class="text-lg font-semibold text-slate-900">{{ section.label }}</h3>
               <span class="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">{{ productsForCategory(section.category).length }}</span>
@@ -205,7 +205,7 @@
                       {{ productSearch ? 'No hay productos de esta categoría que coincidan con la búsqueda.' : 'No hay productos registrados en esta categoría.' }}
                     </td>
                   </tr>
-                  <tr *ngFor="let item of productsForCategory(section.category)" class="transition-colors hover:bg-slate-50">
+                  <tr *ngFor="let item of productsForCategory(section.category); trackBy: trackByProductId" class="transition-colors hover:bg-slate-50">
                     <td class="px-4 py-3 font-medium text-slate-900">{{ item.nombre }}</td>
                     <td class="px-4 py-3">{{ productDetails(item) }}</td>
                     <td class="px-4 py-3">
@@ -216,7 +216,7 @@
                     <td class="px-4 py-3">
                       <div class="flex justify-end gap-1">
                         <button
-                          class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-sky-700 transition-colors hover:bg-sky-50 focus:outline-none focus:ring-4 focus:ring-sky-100"
+                          class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-sky-700 transition-colors hover:bg-sky-50 focus:outline-none focus:ring-4 focus:ring-sky-100"
                           type="button"
                           [attr.aria-label]="'Editar producto ' + item.nombre"
                           title="Editar producto"
@@ -227,7 +227,7 @@
                           </svg>
                         </button>
                         <button
-                          class="inline-flex h-9 w-9 items-center justify-center rounded-lg transition-colors focus:outline-none focus:ring-4"
+                          class="inline-flex h-11 w-11 items-center justify-center rounded-lg transition-colors focus:outline-none focus:ring-4"
                           [ngClass]="item.activo ? 'text-amber-700 hover:bg-amber-50 focus:ring-amber-100' : 'text-emerald-700 hover:bg-emerald-50 focus:ring-emerald-100'"
                           type="button"
                           [attr.aria-label]="item.activo ? 'Desactivar producto' : 'Activar producto'"
@@ -277,7 +277,7 @@
           </h2>
         </div>
         <button
-          class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800 focus:outline-none focus:ring-4 focus:ring-slate-100"
+          class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800 focus:outline-none focus:ring-4 focus:ring-slate-100"
           type="button"
           aria-label="Cerrar ventana"
           title="Cerrar"
@@ -403,7 +403,7 @@
         </p>
         <footer class="flex flex-col-reverse justify-end gap-2 border-t border-slate-100 pt-4 sm:flex-row">
           <button
-            class="min-h-10 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-60"
+            class="min-h-11 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-60"
             type="button"
             [disabled]="isSaving"
             (click)="closeModal()"
@@ -411,7 +411,7 @@
             Cancelar
           </button>
           <button
-            class="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-sky-700 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-sky-800 disabled:cursor-wait disabled:opacity-60"
+            class="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-sky-700 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-sky-800 disabled:cursor-wait disabled:opacity-60"
             type="submit"
             [disabled]="isSaving"
           >

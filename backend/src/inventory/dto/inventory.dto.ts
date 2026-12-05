@@ -30,6 +30,7 @@ export class InventoryRollLineDto {
 
   @IsInt()
   @IsPositive()
+  @Max(2147483647)
   quantity: number;
 }
 

@@ -74,6 +74,21 @@ export class CatalogsPage implements OnInit {
     );
   }
 
+  trackBySupplierId(_index: number, supplier: ProveedorCatalogoItem): number {
+    return supplier.id;
+  }
+
+  trackByProductId(_index: number, product: CatalogoItem): number {
+    return product.id;
+  }
+
+  trackByProductSection(
+    _index: number,
+    section: { category: ProductCategory; label: string }
+  ): ProductCategory {
+    return section.category;
+  }
+
   get isEditingSupplier(): boolean {
     return this.modal === 'edit-supplier';
   }

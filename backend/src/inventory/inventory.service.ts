@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ConflictException,
+  InternalServerErrorException,
   Injectable,
   NotFoundException
 } from '@nestjs/common';
@@ -229,7 +230,7 @@ export class InventoryService {
     });
     for (const roll of catalogRolls) {
       if (roll.anchoCm === null || roll.anchoCm === undefined || !roll.rollCategory) {
-        throw new Error(`Rollo ${roll.id} no tiene ancho o grupo configurado.`);
+        throw new InternalServerErrorException(`El rollo ${roll.id} no tiene ancho o grupo configurado.`);
       }
       rollTotals.set(roll.id, {
         rollId: roll.id,
@@ -430,9 +431,9 @@ export class InventoryService {
     const items = ids.length ? await repository.find({ where: { id: In(ids) } }) : [];
     const byId = new Map(items.map((item) => [item.id, item]));
     if (items.length !== ids.length || items.some((item) =>
-      item.category !== ProductCategory.BOLSA && !allowedInactiveIds.has(item.id) ||
-      item.category === ProductCategory.BOLSA &&
-        (!Number.isInteger(item.cantidadPorPaquete) || !item.cantidadPorPaquete) ||
+      item.category !== ProductCategory.BOLSA ||
+      !Number.isInteger(item.cantidadPorPaquete) ||
+      !item.cantidadPorPaquete ||
       !item.activo && !allowedInactiveIds.has(item.id)
     )) {
       throw new BadRequestException('Selecciona bolsas activas del catálogo.');
@@ -550,7 +551,7 @@ export class InventoryService {
 
   private toInventoryRoll(product: Product): InventoryRoll {
     if (product.anchoCm === null || product.anchoCm === undefined || !product.rollCategory) {
-      throw new Error(`Rollo ${product.id} no tiene ancho o grupo configurado.`);
+      throw new InternalServerErrorException(`El rollo ${product.id} no tiene ancho o grupo configurado.`);
     }
 
     return {
@@ -564,7 +565,7 @@ export class InventoryService {
 
   private toInventorySupply(product: Product): InventorySupply {
     if (!product.unidad) {
-      throw new Error(`Insumo ${product.id} no tiene unidad configurada.`);
+      throw new InternalServerErrorException(`El insumo ${product.id} no tiene unidad configurada.`);
     }
 
     return {
@@ -577,7 +578,7 @@ export class InventoryService {
 
   private toInventoryBag(product: Product) {
     if (!Number.isInteger(product.cantidadPorPaquete) || !product.cantidadPorPaquete) {
-      throw new Error(`Bolsa ${product.id} no tiene cantidad por paquete configurada.`);
+      throw new InternalServerErrorException(`La bolsa ${product.id} no tiene cantidad por paquete configurada.`);
     }
 
     return {

@@ -1,6 +1,6 @@
 <ion-content>
-  <main class="mx-auto grid w-full max-w-screen-2xl gap-6 p-4 sm:p-6 lg:p-8">
-    <header class="flex flex-wrap items-end justify-between gap-4">
+  <main class="mx-auto grid w-full min-w-0 grid-cols-[minmax(0,1fr)] max-w-screen-2xl gap-6 p-4 sm:p-6 lg:p-8">
+    <header class="flex min-w-0 flex-wrap items-end justify-between gap-4">
       <div>
         <p class="text-sm font-semibold text-sky-700 dark:text-sky-300">Resumen de operaciones</p>
         <h1 class="mt-1 text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100">Dashboard</h1>
@@ -14,7 +14,7 @@
       </a>
     </header>
 
-    <section class="relative isolate overflow-hidden rounded-2xl bg-gradient-to-br from-slate-950 via-slate-900 to-sky-950 p-6 text-white shadow-lg sm:p-8" aria-labelledby="welcome-title">
+    <section class="relative isolate min-w-0 overflow-hidden rounded-2xl bg-gradient-to-br from-slate-950 via-slate-900 to-sky-950 p-6 text-white shadow-lg sm:p-8" aria-labelledby="welcome-title">
       <div class="pointer-events-none absolute -right-10 -top-20 -z-10 h-64 w-64 rounded-full bg-sky-500/20 blur-3xl"></div>
       <div class="grid items-center gap-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(16rem,0.7fr)]">
         <div class="max-w-3xl">
@@ -29,10 +29,10 @@
             y permite dar seguimiento a las órdenes de compra y su ingreso al ERP.
           </p>
           <div class="mt-6 flex flex-wrap gap-3">
-            <a class="inline-flex min-h-10 items-center justify-center rounded-lg bg-white px-4 py-2 text-sm font-semibold text-slate-900 no-underline transition-colors hover:bg-sky-50" routerLink="/entradas">
+            <a class="inline-flex min-h-11 items-center justify-center rounded-lg bg-white px-4 py-2 text-sm font-semibold text-slate-900 no-underline transition-colors hover:bg-sky-50" routerLink="/entradas">
               Consultar entradas
             </a>
-            <a class="inline-flex min-h-10 items-center justify-center rounded-lg border border-white/25 px-4 py-2 text-sm font-semibold text-white no-underline transition-colors hover:bg-white/10" routerLink="/inventario">
+            <a class="inline-flex min-h-11 items-center justify-center rounded-lg border border-white/25 px-4 py-2 text-sm font-semibold text-white no-underline transition-colors hover:bg-white/10" routerLink="/inventario">
               Ver inventarios
             </a>
           </div>
@@ -60,7 +60,7 @@
       <button class="ml-2 font-semibold underline" type="button" (click)="loadEntries()">Reintentar</button>
     </p>
 
-    <section *ngIf="hasActiveFilters" class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-sky-200 bg-sky-50 p-4 dark:border-sky-800 dark:bg-sky-950/40" aria-label="Filtros activos">
+    <section *ngIf="hasActiveFilters" class="flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-xl border border-sky-200 bg-sky-50 p-4 dark:border-sky-800 dark:bg-sky-950/40" aria-label="Filtros activos">
       <div class="flex flex-wrap items-center gap-2">
         <span class="text-sm font-semibold text-slate-700 dark:text-slate-200">Filtros activos:</span>
         <button
@@ -100,67 +100,34 @@
       </button>
     </section>
 
-    <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-label="Indicadores de entradas">
-      <article class="relative overflow-hidden rounded-xl border border-sky-200 bg-white p-5 shadow-sm dark:border-sky-800 dark:bg-slate-800">
-        <div class="flex items-start justify-between gap-3">
-          <div>
-            <p class="text-sm font-medium text-slate-500 dark:text-slate-300">Total de entradas</p>
-            <p class="mt-3 text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
-              <ion-spinner *ngIf="isLoading" name="crescent" class="h-6 w-6"></ion-spinner>
-              <span *ngIf="!isLoading">{{ totalEntries }}</span>
-            </p>
-            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Registros de recepción</p>
-          </div>
-          <span class="grid h-11 w-11 place-items-center rounded-xl bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-200" aria-hidden="true">
-            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none">
-              <path d="M7 3h7l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8"/>
-              <path d="M14 3v6h6M9 13h6m-6 4h6" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/>
-            </svg>
-          </span>
-        </div>
+    <section class="grid min-w-0 grid-cols-3 gap-2 sm:gap-3" aria-label="Indicadores de entradas">
+      <article class="grid min-h-28 min-w-0 content-between gap-2 rounded-xl border border-sky-200 bg-white p-3 shadow-sm dark:border-sky-800 dark:bg-slate-800 sm:p-4">
+        <p class="text-[11px] font-medium leading-tight text-slate-500 dark:text-slate-300 sm:text-sm sm:leading-normal">Total de entradas</p>
+        <h2 class="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-2xl">
+          <ion-spinner *ngIf="isLoading" name="crescent" class="h-5 w-5"></ion-spinner>
+          <span *ngIf="!isLoading">{{ totalEntries }}</span>
+        </h2>
       </article>
 
-      <article class="relative overflow-hidden rounded-xl border border-amber-200 bg-amber-50 p-5 shadow-sm dark:border-amber-800 dark:bg-amber-950/40">
-        <div class="flex items-start justify-between gap-3">
-          <div>
-            <p class="text-sm font-medium text-amber-800 dark:text-amber-200">Pendientes de ingreso ERP</p>
-            <p class="mt-3 text-3xl font-bold tracking-tight text-amber-950 dark:text-amber-100">
-              <ion-spinner *ngIf="isLoading" name="crescent" class="h-6 w-6"></ion-spinner>
-              <span *ngIf="!isLoading">{{ pendingEntries }}</span>
-            </p>
-            <p class="mt-1 text-xs text-amber-800/80 dark:text-amber-200/80">Requieren seguimiento</p>
-          </div>
-          <span class="grid h-11 w-11 place-items-center rounded-xl bg-amber-100 text-amber-800 dark:bg-amber-900/70 dark:text-amber-200" aria-hidden="true">
-            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none">
-              <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/>
-              <path d="M12 7v5l3 2" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/>
-            </svg>
-          </span>
-        </div>
+      <article class="grid min-h-28 min-w-0 content-between gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 shadow-sm dark:border-amber-800 dark:bg-amber-950/40 sm:p-4">
+        <p class="text-[11px] font-medium leading-tight text-amber-800 dark:text-amber-200 sm:text-sm sm:leading-normal">Pendientes ERP</p>
+        <h2 class="text-xl font-bold tracking-tight text-amber-950 dark:text-amber-100 sm:text-2xl">
+          <ion-spinner *ngIf="isLoading" name="crescent" class="h-5 w-5"></ion-spinner>
+          <span *ngIf="!isLoading">{{ pendingEntries }}</span>
+        </h2>
       </article>
 
-      <article class="relative overflow-hidden rounded-xl border border-emerald-200 bg-emerald-50 p-5 shadow-sm dark:border-emerald-800 dark:bg-emerald-950/40 sm:col-span-2 xl:col-span-1">
-        <div class="flex items-start justify-between gap-3">
-          <div>
-            <p class="text-sm font-medium text-emerald-800 dark:text-emerald-200">Ingresadas al ERP</p>
-            <p class="mt-3 text-3xl font-bold tracking-tight text-emerald-950 dark:text-emerald-100">
-              <ion-spinner *ngIf="isLoading" name="crescent" class="h-6 w-6"></ion-spinner>
-              <span *ngIf="!isLoading">{{ enteredEntries }}</span>
-            </p>
-            <p class="mt-1 text-xs text-emerald-800/80 dark:text-emerald-200/80">Recepciones completadas</p>
-          </div>
-          <span class="grid h-11 w-11 place-items-center rounded-xl bg-emerald-100 text-emerald-800 dark:bg-emerald-900/70 dark:text-emerald-200" aria-hidden="true">
-            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none">
-              <path d="m5 12 4 4L19 6" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
-              <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.6"/>
-            </svg>
-          </span>
-        </div>
+      <article class="grid min-h-28 min-w-0 content-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 shadow-sm dark:border-emerald-800 dark:bg-emerald-950/40 sm:p-4">
+        <p class="text-[11px] font-medium leading-tight text-emerald-800 dark:text-emerald-200 sm:text-sm sm:leading-normal">Ingresadas ERP</p>
+        <h2 class="text-xl font-bold tracking-tight text-emerald-950 dark:text-emerald-100 sm:text-2xl">
+          <ion-spinner *ngIf="isLoading" name="crescent" class="h-5 w-5"></ion-spinner>
+          <span *ngIf="!isLoading">{{ enteredEntries }}</span>
+        </h2>
       </article>
     </section>
 
-    <section class="grid items-stretch gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(16rem,0.8fr)_minmax(17rem,1fr)]" aria-label="Gráficos de entradas">
-      <article class="grid content-start gap-5 rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-800 sm:p-6">
+    <section class="grid min-w-0 items-stretch gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(16rem,0.8fr)_minmax(17rem,1fr)]" aria-label="Gráficos de entradas">
+      <article class="grid min-w-0 content-start gap-5 rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-800 sm:p-6">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 class="text-lg font-semibold text-slate-900 dark:text-slate-100">Entradas por mes</h2>
@@ -201,7 +168,7 @@
         </div>
       </article>
 
-      <article class="grid content-start gap-5 rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-800 sm:p-6">
+      <article class="grid min-w-0 content-start gap-5 rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-800 sm:p-6">
         <div>
           <h2 class="text-lg font-semibold text-slate-900 dark:text-slate-100">Estado de las entradas</h2>
           <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Seguimiento del ingreso al ERP</p>
@@ -247,7 +214,7 @@
         </div>
       </article>
 
-      <article class="grid content-start gap-5 rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-800 sm:p-6">
+      <article class="grid min-w-0 content-start gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-800 sm:p-5">
         <div>
           <h2 class="text-lg font-semibold text-slate-900 dark:text-slate-100">Productos por cantidad</h2>
           <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Selecciona un producto para filtrar los demás gráficos.</p>
@@ -256,20 +223,20 @@
         <div *ngIf="!isLoading && productQuantities.length === 0" class="rounded-lg border border-dashed border-slate-300 px-4 py-8 text-center text-sm text-slate-500 dark:border-slate-600 dark:text-slate-400">
           No hay productos para los filtros seleccionados.
         </div>
-        <div *ngIf="!isLoading && productQuantities.length > 0" class="grid gap-4">
+        <div *ngIf="!isLoading && productQuantities.length > 0" class="grid min-w-0 gap-3">
           <button
             *ngFor="let product of productQuantities"
-            class="grid w-full gap-2 rounded-lg border px-3 py-2 text-left transition-colors focus:outline-none focus:ring-2 focus:ring-sky-500"
+            class="grid min-w-0 w-full gap-1.5 rounded-lg border px-2.5 py-1.5 text-left transition-colors focus:outline-none focus:ring-2 focus:ring-sky-500"
             [ngClass]="selectedProduct === product.name ? 'border-sky-300 bg-sky-50 dark:border-sky-700 dark:bg-sky-950/60' : 'border-transparent hover:bg-slate-50 dark:hover:bg-slate-700/60'"
             type="button"
             [attr.aria-pressed]="selectedProduct === product.name"
             (click)="toggleProduct(product.name)"
           >
-            <div class="flex items-center justify-between gap-3">
-              <span class="truncate text-sm font-medium text-slate-700 dark:text-slate-200" [title]="product.name">{{ product.name }}</span>
+            <div class="flex min-w-0 items-center justify-between gap-2">
+              <span class="min-w-0 flex-1 truncate text-sm font-medium text-slate-700 dark:text-slate-200" [title]="product.name">{{ product.name }}</span>
               <span class="shrink-0 text-sm font-bold text-slate-900 dark:text-slate-100">{{ product.quantity | number:'1.0-3' }}</span>
             </div>
-            <div class="h-2.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-700" aria-hidden="true">
+            <div class="h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-700" aria-hidden="true">
               <div class="h-full rounded-full bg-gradient-to-r from-indigo-700 to-sky-400 transition-all duration-500" [style.width.%]="product.width"></div>
             </div>
           </button>
@@ -277,8 +244,8 @@
       </article>
     </section>
 
-    <section class="grid gap-5 lg:grid-cols-2" aria-label="Detalle por proveedor y entrada">
-      <article class="grid content-start gap-5 rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-800 sm:p-6" aria-labelledby="supplier-chart-title">
+    <section class="grid min-w-0 gap-5 lg:grid-cols-2" aria-label="Detalle por proveedor y entrada">
+      <article class="grid min-w-0 content-start gap-5 rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-800 sm:p-6" aria-labelledby="supplier-chart-title">
       <div class="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 id="supplier-chart-title" class="text-lg font-semibold text-slate-900 dark:text-slate-100">Entradas por proveedor</h2>
@@ -311,7 +278,7 @@
       </div>
       </article>
 
-      <article class="grid content-start gap-5 rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-800 sm:p-6" aria-labelledby="entry-detail-title">
+      <article class="grid min-w-0 content-start gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-800 sm:p-5" aria-labelledby="entry-detail-title">
         <div>
           <h2 id="entry-detail-title" class="text-lg font-semibold text-slate-900 dark:text-slate-100">Fecha, productos y cantidades</h2>
           <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Cada tarjeta corresponde a una entrada e incluye sus productos y cantidades, según los filtros seleccionados.</p>
@@ -320,23 +287,28 @@
         <div *ngIf="!isLoading && entryProductDetails.length === 0" class="rounded-lg border border-dashed border-slate-300 px-4 py-8 text-center text-sm text-slate-500 dark:border-slate-600 dark:text-slate-400">
           No hay productos para las entradas seleccionadas.
         </div>
-        <div *ngIf="!isLoading && entryProductDetails.length > 0" class="grid max-h-96 gap-3 overflow-y-auto pr-1">
-          <div *ngFor="let detail of entryProductDetails" class="grid gap-3 rounded-lg border border-slate-200 p-3 dark:border-slate-700">
+        <div *ngIf="!isLoading && entryProductDetails.length > 0" class="grid max-h-96 min-w-0 gap-2 overflow-y-auto pr-1">
+          <div *ngFor="let detail of entryProductDetails" class="grid min-w-0 gap-2 rounded-lg border border-slate-200 p-2.5 dark:border-slate-700">
             <div class="min-w-0">
               <p class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{{ detail.date | date:'dd/MM/yyyy':'UTC' }}</p>
-              <p class="mt-1 truncate text-sm font-medium text-slate-700 dark:text-slate-200" [title]="detail.supplier">
-                {{ detail.supplier }}<span *ngIf="detail.entryId"> · Entrada #{{ detail.entryId }}</span>
-              </p>
+              <div class="mt-1 flex min-w-0 items-center justify-between gap-2">
+                <p class="min-w-0 truncate text-sm font-medium text-slate-700 dark:text-slate-200" [title]="detail.supplier">
+                  {{ detail.supplier }}<span *ngIf="detail.entryId"> · Entrada #{{ detail.entryId }}</span>
+                </p>
+                <span
+                  class="shrink-0 rounded-full px-2 py-1 text-[11px] font-semibold leading-tight"
+                  [ngClass]="detail.enteredToErp
+                    ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200'
+                    : 'bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-200'"
+                >
+                  {{ detail.enteredToErp ? 'Ingresado' : 'Pendiente' }}
+                </span>
+              </div>
             </div>
-            <div class="grid gap-3">
-              <div *ngFor="let product of detail.products" class="grid gap-1">
-                <div class="flex items-center justify-between gap-3">
-                  <p class="truncate text-sm font-semibold text-sky-800 dark:text-sky-300" [title]="product.product">{{ product.product }}</p>
-                  <span class="shrink-0 text-sm font-bold text-slate-900 dark:text-slate-100">{{ product.quantity | number:'1.0-3' }}</span>
-                </div>
-                <div class="h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-700" aria-hidden="true">
-                  <div class="h-full rounded-full bg-gradient-to-r from-sky-700 to-indigo-500 transition-all duration-500" [style.width.%]="product.width"></div>
-                </div>
+            <div class="grid min-w-0 gap-1.5">
+              <div *ngFor="let product of detail.products" class="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-baseline gap-2">
+                <p class="min-w-0 truncate text-sm font-semibold text-sky-800 dark:text-sky-300" [title]="product.product">{{ product.product }}</p>
+                <span class="shrink-0 text-sm font-bold text-slate-900 dark:text-slate-100">{{ product.quantity | number:'1.0-3' }}</span>
               </div>
             </div>
           </div>

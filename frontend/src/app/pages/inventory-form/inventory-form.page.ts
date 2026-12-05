@@ -242,9 +242,10 @@ export class InventoryFormPage implements OnInit {
       !this.isSelectableRoll(line.rollId) ||
       !this.isPositiveDecimal(line.weightKg) ||
       !Number.isInteger(Number(line.quantity)) ||
-      Number(line.quantity) <= 0
+      Number(line.quantity) <= 0 ||
+      Number(line.quantity) > 2147483647
     )) {
-      this.statusMessage = 'Revisa los rollos: selecciona un tipo, ingresa peso positivo con hasta 3 decimales y una cantidad entera mayor que cero.';
+      this.statusMessage = 'Revisa los rollos: selecciona un tipo, ingresa peso positivo con hasta 3 decimales y una cantidad entera entre 1 y 2.147.483.647.';
       return;
     }
     if (this.supplyLines.some((line) =>
@@ -375,8 +376,7 @@ export class InventoryFormPage implements OnInit {
 
   private isSelectableBag(id: number): boolean {
     const bag = this.bags.find((item) => item.id === Number(id));
-    return !!bag && (bag.activo || this.originalBagIds.has(bag.id)) ||
-      this.originalBagIds.has(Number(id));
+    return !!bag && (bag.activo || this.originalBagIds.has(bag.id));
   }
 
   private isPositiveDecimal(value: number): boolean {

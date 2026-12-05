@@ -41,6 +41,10 @@ export class ProductPickerComponent implements OnChanges {
     return catalogProductLabel(product);
   }
 
+  trackByProductId(_index: number, product: CatalogoItem): number {
+    return product.id;
+  }
+
   isSelectable(product: CatalogoItem): boolean {
     const label = this.productLabel(product);
     const activeOrCurrent = product.activo ||

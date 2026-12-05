@@ -24,7 +24,7 @@
               <h2 class="mt-1 text-lg font-semibold text-slate-900">{{ category }}</h2>
               <p class="mt-1 text-sm text-slate-500">Registra cada peso y cantidad de esta categoría.</p>
             </div>
-            <button class="min-h-10 rounded-lg border border-sky-700 px-3 py-2 text-sm font-semibold text-sky-700 hover:bg-sky-50 disabled:cursor-not-allowed disabled:opacity-50" type="button" (click)="addRollLine(category)" [disabled]="!hasActiveRolls(category)">Agregar fila</button>
+            <button class="min-h-11 rounded-lg border border-sky-700 px-3 py-2 text-sm font-semibold text-sky-700 hover:bg-sky-50 disabled:cursor-not-allowed disabled:opacity-50" type="button" (click)="addRollLine(category)" [disabled]="!hasActiveRolls(category)">Agregar fila</button>
           </div>
 
           <p *ngIf="!hasActiveRolls(category) && rollLinesFor(category).length === 0" class="rounded-lg bg-amber-50 p-4 text-sm text-amber-800">
@@ -46,13 +46,13 @@
             </label>
             <label class="grid min-w-0 gap-1.5 text-sm font-medium text-slate-700">
               Cantidad
-              <input class="w-full min-w-0 rounded-lg border border-slate-300 px-3 py-2.5 text-sm" type="number" [(ngModel)]="line.quantity" [name]="'roll-quantity-' + categoryIndex + '-' + i" min="1" step="1" title="Cantidad entera mayor que cero." required>
+              <input class="w-full min-w-0 rounded-lg border border-slate-300 px-3 py-2.5 text-sm" type="number" [(ngModel)]="line.quantity" [name]="'roll-quantity-' + categoryIndex + '-' + i" min="1" max="2147483647" step="1" title="Cantidad entera entre 1 y 2.147.483.647." required>
             </label>
             <div class="grid gap-1.5 text-sm">
               <span class="font-medium text-slate-700">Subtotal</span>
               <span class="rounded-lg bg-slate-50 px-3 py-2.5 font-semibold text-slate-900">{{ lineTotalKg(line) | number:'1.0-3' }} kg</span>
             </div>
-            <button class="col-span-2 min-h-10 justify-self-end rounded-lg px-3 py-2 text-sm font-semibold text-rose-700 hover:bg-rose-50 sm:col-span-1 sm:mt-7" type="button" (click)="removeRollLine(line)" [attr.aria-label]="'Quitar fila de ' + (line.rollName || 'rollo')">Quitar</button>
+            <button class="col-span-2 min-h-11 justify-self-end rounded-lg px-3 py-2 text-sm font-semibold text-rose-700 hover:bg-rose-50 sm:col-span-1 sm:mt-7" type="button" (click)="removeRollLine(line)" [attr.aria-label]="'Quitar fila de ' + (line.rollName || 'rollo')">Quitar</button>
           </div>
           <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-4">
             <span class="text-sm font-semibold text-slate-700">Total de {{ category }}</span>
@@ -66,21 +66,21 @@
         <span class="text-xl font-bold text-sky-800">{{ totalRollKg | number:'1.0-3' }} kg</span>
       </section>
 
-      <section class="grid gap-4 rounded-xl border border-violet-200 bg-violet-50/60 p-5 shadow-sm sm:p-6">
+      <section class="grid gap-4 rounded-xl border border-violet-200 bg-violet-50/60 p-5 shadow-sm sm:p-6 dark:border-violet-800 dark:bg-violet-950/30">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="text-lg font-semibold text-slate-900">Bolsas</h2>
             <p class="mt-1 text-sm text-slate-600">Registra paquetes; las unidades se calculan con la cantidad por paquete del catálogo.</p>
           </div>
-          <button class="min-h-10 rounded-lg border border-violet-700 px-3 py-2 text-sm font-semibold text-violet-800 hover:bg-violet-100 disabled:cursor-not-allowed disabled:opacity-50" type="button" (click)="addBagLine()" [disabled]="!hasActiveBags">Agregar bolsa</button>
+          <button class="min-h-11 rounded-lg border border-violet-700 px-3 py-2 text-sm font-semibold text-violet-800 hover:bg-violet-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-violet-400 dark:text-violet-200 dark:hover:bg-violet-900/50" type="button" (click)="addBagLine()" [disabled]="!hasActiveBags">Agregar bolsa</button>
         </div>
         <p *ngIf="!hasActiveBags && bagLines.length === 0" class="rounded-lg bg-amber-50 p-4 text-sm text-amber-800">
           No hay bolsas activas. <a class="font-semibold underline" routerLink="/catalogos">Administra Catálogos</a> para agregar o activar una.
         </p>
-        <div *ngIf="bagLines.length === 0 && hasActiveBags" class="rounded-lg border border-dashed border-violet-300 p-5 text-center text-sm text-slate-600">
+        <div *ngIf="bagLines.length === 0 && hasActiveBags" class="rounded-lg border border-dashed border-violet-300 p-5 text-center text-sm text-slate-600 dark:border-violet-700">
           Sin paquetes contados. Puedes guardar el inventario solo con rollos o insumos.
         </div>
-        <div *ngFor="let line of bagLines; let i = index" class="grid grid-cols-2 items-start gap-3 rounded-lg border border-violet-200 bg-white p-3 sm:grid-cols-[minmax(0,1.5fr)_minmax(8rem,0.8fr)_minmax(8rem,0.8fr)_auto]">
+        <div *ngFor="let line of bagLines; let i = index" class="grid grid-cols-2 items-start gap-3 rounded-lg border border-violet-200 bg-white p-3 dark:border-violet-800 dark:bg-slate-900 sm:grid-cols-[minmax(0,1.5fr)_minmax(8rem,0.8fr)_minmax(8rem,0.8fr)_auto]">
           <label class="col-span-2 grid min-w-0 gap-1.5 text-sm font-medium text-slate-700 sm:col-span-1">
             Producto
             <select class="w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm" [(ngModel)]="line.bagId" (ngModelChange)="onBagSelectionChange(line)" [name]="'bag-' + i" title="Selecciona una bolsa." required>
@@ -93,13 +93,13 @@
           </label>
           <div class="grid gap-1.5 text-sm">
             <span class="font-medium text-slate-700">Total bolsas</span>
-            <span class="rounded-lg bg-violet-50 px-3 py-2.5 font-semibold text-violet-900">{{ bagLineUnits(line) }} unidades</span>
+            <span class="rounded-lg bg-violet-50 px-3 py-2.5 font-semibold text-violet-900 dark:bg-violet-950 dark:text-violet-100">{{ bagLineUnits(line) }} unidades</span>
           </div>
-          <button class="col-span-2 min-h-10 justify-self-end rounded-lg px-3 py-2 text-sm font-semibold text-rose-700 hover:bg-rose-50 sm:col-span-1 sm:mt-7" type="button" (click)="removeBagLine(line)" [attr.aria-label]="'Quitar fila de ' + (line.bagName || 'bolsas')">Quitar</button>
+          <button class="col-span-2 min-h-11 justify-self-end rounded-lg px-3 py-2 text-sm font-semibold text-rose-700 hover:bg-rose-50 sm:col-span-1 sm:mt-7" type="button" (click)="removeBagLine(line)" [attr.aria-label]="'Quitar fila de ' + (line.bagName || 'bolsas')">Quitar</button>
         </div>
-        <div class="flex flex-wrap items-center justify-between gap-2 border-t border-violet-200 pt-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-t border-violet-200 pt-4 dark:border-violet-800">
           <span class="text-sm font-semibold text-slate-700">Total bolsas contadas ({{ totalBagPackages }} paquetes)</span>
-          <span class="text-xl font-bold text-violet-900">{{ totalBagUnits | number }} unidades</span>
+          <span class="text-xl font-bold text-violet-900 dark:text-violet-100">{{ totalBagUnits | number }} unidades</span>
         </div>
       </section>
 
@@ -109,7 +109,7 @@
             <h2 class="text-lg font-semibold text-slate-900">Insumos adicionales</h2>
             <p class="mt-1 text-sm text-slate-500">Registra la cantidad según la unidad definida en el catálogo.</p>
           </div>
-          <button class="min-h-10 rounded-lg border border-sky-700 px-3 py-2 text-sm font-semibold text-sky-700 hover:bg-sky-50" type="button" (click)="addSupplyLine()">Agregar insumo</button>
+          <button class="min-h-11 rounded-lg border border-sky-700 px-3 py-2 text-sm font-semibold text-sky-700 hover:bg-sky-50" type="button" (click)="addSupplyLine()">Agregar insumo</button>
         </div>
         <p *ngIf="supplies.length === 0" class="rounded-lg bg-amber-50 p-4 text-sm text-amber-800">
           No hay insumos en el catálogo. <a class="font-semibold underline" routerLink="/catalogos">Administra Catálogos</a> para agregar uno.
@@ -126,7 +126,7 @@
             Cantidad
             <input class="w-full min-w-0 rounded-lg border border-slate-300 px-3 py-2.5 text-sm" type="number" [(ngModel)]="line.quantity" [name]="'supply-quantity-' + i" min="0.001" max="999999999.999" step="0.001" title="Cantidad mayor que cero; admite hasta 3 decimales." required>
           </label>
-          <button class="col-span-2 min-h-10 justify-self-end rounded-lg px-3 py-2 text-sm font-semibold text-rose-700 hover:bg-rose-50 sm:col-span-1 sm:mt-7" type="button" (click)="removeSupplyLine(i)" [attr.aria-label]="'Quitar insumo ' + (i + 1)">Quitar</button>
+          <button class="col-span-2 min-h-11 justify-self-end rounded-lg px-3 py-2 text-sm font-semibold text-rose-700 hover:bg-rose-50 sm:col-span-1 sm:mt-7" type="button" (click)="removeSupplyLine(i)" [attr.aria-label]="'Quitar insumo ' + (i + 1)">Quitar</button>
         </div>
       </section>
 

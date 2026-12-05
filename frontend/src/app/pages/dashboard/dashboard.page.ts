@@ -28,13 +28,13 @@ interface EntryProductDetail {
   entryId?: number;
   date: string;
   supplier: string;
+  enteredToErp: boolean;
   products: EntryProductLine[];
 }
 
 interface EntryProductLine {
   product: string;
   quantity: number;
-  width: number;
 }
 
 @Component({
@@ -182,25 +182,18 @@ export class DashboardPage implements OnInit {
         entryId: entry.id,
         date: entry.fecha,
         supplier: this.supplierName(entry),
+        enteredToErp: Boolean(entry.yaIngresadoErp),
         products: this.productLines(entry)
           .filter((product) => !this.selectedProduct || product.producto.trim() === this.selectedProduct)
           .map((product) => ({
             product: product.producto.trim(),
-            quantity: Number(product.cantidad),
-            width: 0
+            quantity: Number(product.cantidad)
           }))
           .filter((product) => product.product && Number.isFinite(product.quantity))
       }))
       .filter((detail) => detail.products.length > 0);
     details.sort((a, b) => b.date.localeCompare(a.date) || (b.entryId ?? 0) - (a.entryId ?? 0));
-    const maxQuantity = Math.max(1, ...details.flatMap((detail) => detail.products.map((product) => product.quantity)));
-    return details.map((detail) => ({
-      ...detail,
-      products: detail.products.map((product) => ({
-        ...product,
-        width: (product.quantity / maxQuantity) * 100
-      }))
-    }));
+    return details;
   }
 
   get enteredPercent(): number {

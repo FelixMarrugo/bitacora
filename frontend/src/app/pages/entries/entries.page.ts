@@ -57,6 +57,14 @@ export class EntriesPage {
     };
   }
 
+  trackByEntryId(index: number, entry: EntradaBitacora): number | string {
+    return entry.id ?? `${entry.fecha}-${entry.proveedor}-${index}`;
+  }
+
+  trackByProductLine(index: number, item: EntradaProducto): string {
+    return `${item.producto}-${index}`;
+  }
+
   productSummary(entry: EntradaBitacora): string {
     return this.productLines(entry)
       .map((item) => `${item.producto} (${item.cantidad})`)

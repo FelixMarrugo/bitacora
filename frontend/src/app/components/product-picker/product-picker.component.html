@@ -30,7 +30,7 @@
       aria-label="Productos"
     >
       <div
-        *ngFor="let product of filteredProducts; let i = index"
+        *ngFor="let product of filteredProducts; let i = index; trackBy: trackByProductId"
         [id]="inputId + '-option-' + i"
         class="cursor-pointer px-3 py-2 text-sm text-slate-900 hover:bg-slate-50 dark:text-slate-100 dark:hover:bg-slate-700"
         [class.bg-sky-50]="activeIndex === i"

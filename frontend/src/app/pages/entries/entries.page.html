@@ -157,14 +157,14 @@
                 No hay entradas que coincidan con los filtros seleccionados.
               </td>
             </tr>
-            <tr *ngFor="let entry of visibleEntries" class="hover:bg-slate-50">
+            <tr *ngFor="let entry of visibleEntries; trackBy: trackByEntryId" class="hover:bg-slate-50">
               <td class="whitespace-nowrap px-5 py-4 text-slate-900">{{ entry.fecha }}</td>
               <td class="px-5 py-4 font-medium text-slate-900">{{ entry.proveedor }}</td>
               <td class="min-w-[220px] px-5 py-4">
                 <ng-container *ngIf="productLines(entry) as products">
                   <ng-container *ngIf="products.length > 0; else noProducts">
                     <div class="grid gap-1.5">
-                      <div *ngFor="let item of products" class="flex items-start justify-between gap-4">
+                      <div *ngFor="let item of products; trackBy: trackByProductLine" class="flex items-start justify-between gap-4">
                         <span class="text-slate-700">{{ item.producto }}</span>
                         <span class="shrink-0 font-medium text-slate-900">{{ item.cantidad }}</span>
                       </div>
@@ -192,7 +192,7 @@
               <td class="whitespace-nowrap px-5 py-4">
                 <div class="flex items-center gap-2">
                   <button
-                    class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-sky-700 transition-colors hover:bg-sky-50 focus:outline-none focus:ring-4 focus:ring-sky-100"
+                    class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-sky-700 transition-colors hover:bg-sky-50 focus:outline-none focus:ring-4 focus:ring-sky-100"
                     type="button"
                     [attr.aria-label]="'Editar entrada ' + (entry.ordenCompra || entry.id)"
                     title="Editar entrada"
@@ -203,7 +203,7 @@
                     </svg>
                   </button>
                   <button
-                    class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-rose-700 transition-colors hover:bg-rose-50 focus:outline-none focus:ring-4 focus:ring-rose-100"
+                    class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-rose-700 transition-colors hover:bg-rose-50 focus:outline-none focus:ring-4 focus:ring-rose-100"
                     type="button"
                     [attr.aria-label]="'Eliminar entrada ' + (entry.ordenCompra || entry.id)"
                     title="Eliminar entrada"
@@ -233,7 +233,7 @@
           </button>
         </article>
 
-        <article *ngFor="let entry of visibleEntries" class="grid gap-3 rounded-lg border border-slate-200 p-4">
+        <article *ngFor="let entry of visibleEntries; trackBy: trackByEntryId" class="grid gap-3 rounded-lg border border-slate-200 p-4">
           <div class="flex items-start justify-between gap-3">
             <div>
               <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">{{ entry.fecha }} · {{ entry.hora }}</p>
@@ -248,7 +248,7 @@
           </div>
 
           <div class="grid gap-1.5 border-y border-slate-100 py-3">
-            <div *ngFor="let item of productLines(entry)" class="flex justify-between gap-4 text-sm">
+            <div *ngFor="let item of productLines(entry); trackBy: trackByProductLine" class="flex justify-between gap-4 text-sm">
               <span class="text-slate-700">{{ item.producto }}</span>
               <span class="font-semibold text-slate-900">{{ item.cantidad }}</span>
             </div>
@@ -273,7 +273,7 @@
             <p class="text-sm text-slate-600">Orden: <span class="font-semibold text-slate-900">{{ entry.ordenCompra || 'N/A' }}</span></p>
             <div class="flex items-center gap-1">
               <button
-                class="inline-flex h-10 w-10 items-center justify-center rounded-lg text-sky-700 hover:bg-sky-50 focus:outline-none focus:ring-4 focus:ring-sky-100"
+                class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-sky-700 hover:bg-sky-50 focus:outline-none focus:ring-4 focus:ring-sky-100"
                 type="button"
                 [attr.aria-label]="'Editar entrada ' + (entry.ordenCompra || entry.id)"
                 title="Editar entrada"
@@ -284,7 +284,7 @@
                 </svg>
               </button>
               <button
-                class="inline-flex h-10 w-10 items-center justify-center rounded-lg text-rose-700 hover:bg-rose-50 focus:outline-none focus:ring-4 focus:ring-rose-100"
+                class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-rose-700 hover:bg-rose-50 focus:outline-none focus:ring-4 focus:ring-rose-100"
                 type="button"
                 [attr.aria-label]="'Eliminar entrada ' + (entry.ordenCompra || entry.id)"
                 title="Eliminar entrada"

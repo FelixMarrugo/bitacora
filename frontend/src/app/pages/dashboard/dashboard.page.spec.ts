@@ -101,8 +101,13 @@ describe('DashboardPage', () => {
     page.entries = entries;
 
     expect(page.entryProductDetails).toHaveSize(3);
-    expect(page.entryProductDetails.find((detail) => detail.entryId === 1)?.products.map((product) => product.product))
-      .toEqual(['Harina', 'Pan']);
+    expect(page.entryProductDetails.find((detail) => detail.entryId === 1)?.enteredToErp).toBeTrue();
+    expect(page.entryProductDetails.find((detail) => detail.entryId === 2)?.enteredToErp).toBeFalse();
+    expect(page.entryProductDetails.find((detail) => detail.entryId === 1)?.products)
+      .toEqual([
+        { product: 'Harina', quantity: 2 },
+        { product: 'Pan', quantity: 1 }
+      ]);
   });
 
   it('cross-filters dashboard metrics and products by month and supplier, and clears filters', () => {
@@ -167,5 +172,27 @@ describe('DashboardPage', () => {
     expect(page.enteredPercent).toBe(0);
     expect(page.monthlyEntries.every((month) => month.height === 0)).toBeTrue();
     expect(page.supplierEntries).toEqual([]);
+  });
+
+  it('keeps dashboard content within the mobile-first layout width', () => {
+    const fixture = TestBed.createComponent(DashboardPage);
+    const host = fixture.nativeElement as HTMLElement;
+    host.style.display = 'block';
+    host.style.width = '340px';
+    fixture.detectChanges();
+
+    for (const element of Array.from(host.querySelectorAll<HTMLElement>('[class]'))) {
+      for (const className of Array.from(element.classList)) {
+        if (/^(sm|md|lg|xl|2xl):/.test(className)) {
+          element.classList.remove(className);
+        }
+      }
+    }
+
+    const main = host.querySelector('main') as HTMLElement;
+    const metrics = main.querySelector('[aria-label="Indicadores de entradas"]') as HTMLElement;
+
+    expect(getComputedStyle(metrics).gridTemplateColumns.trim().split(/\s+/)).toHaveSize(3);
+    expect(main.scrollWidth).toBeLessThanOrEqual(main.clientWidth);
   });
 });

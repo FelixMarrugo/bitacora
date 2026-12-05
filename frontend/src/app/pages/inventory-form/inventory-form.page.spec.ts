@@ -69,4 +69,29 @@ describe('InventoryFormPage bags', () => {
       supplyLines: []
     }));
   });
+
+  it('does not allow saving a bag line when its catalog item is missing', () => {
+    const fixture = TestBed.createComponent(InventoryFormPage);
+    fixture.detectChanges();
+    const page = fixture.componentInstance;
+    page.originalBagIds.add(99);
+    page.bagLines = [{ bagId: 99, quantity: 1 }];
+
+    page.submit();
+
+    expect(page.statusMessage).toContain('Revisa las bolsas');
+    expect(apiService.createInventory).not.toHaveBeenCalled();
+  });
+
+  it('does not submit a bag package quantity above the database integer limit', () => {
+    const fixture = TestBed.createComponent(InventoryFormPage);
+    fixture.detectChanges();
+    const page = fixture.componentInstance;
+    page.bagLines = [{ bagId: 5, quantity: 2147483648 }];
+
+    page.submit();
+
+    expect(page.statusMessage).toContain('cantidad entera');
+    expect(apiService.createInventory).not.toHaveBeenCalled();
+  });
 });
