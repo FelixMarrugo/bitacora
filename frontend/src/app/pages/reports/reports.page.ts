@@ -145,6 +145,7 @@ export class ReportsPage implements OnInit {
         Categoría: this.productCategoryLabel(product.category),
         'Ancho (cm)': product.anchoCm ?? '',
         'Categoría de rollo': product.rollCategory ?? '',
+        'Consumo promedio semanal': product.consumoPromedioSemanal ?? '',
         'Cantidad por paquete': product.cantidadPorPaquete ?? '',
         Estado: product.activo ? 'Activo' : 'Inactivo',
         'Fecha de creación': this.dateValue(product.createdAt)

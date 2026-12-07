@@ -48,19 +48,30 @@ export class UnifiedCatalogMigrationService implements OnApplicationBootstrap {
 
         const originalName = roll.nombre.trim();
         const key = this.normalizeName(originalName);
-        const matches = products.filter((product) =>
-          product.category === ProductCategory.MATERIA_PRIMA &&
+        const seededRollMatches = products.filter((product) =>
+          product.category === ProductCategory.ROLLO &&
+          product.anchoCm === roll.anchoCm &&
+          product.rollCategory === roll.category &&
           this.normalizeName(product.nombre) === key &&
           !claimedProductIds.has(product.id)
         );
+        const matches = seededRollMatches.length
+          ? seededRollMatches
+          : products.filter((product) =>
+              product.category === ProductCategory.MATERIA_PRIMA &&
+              this.normalizeName(product.nombre) === key &&
+              !claimedProductIds.has(product.id)
+            );
         const isAmbiguous = (rollNameCounts.get(key) ?? 0) > 1 || matches.length > 1;
-        if (isAmbiguous) {
+        if (isAmbiguous && seededRollMatches.length !== 1) {
           ambiguousRollIds.push(roll.id);
         }
-        const canMerge = !isAmbiguous && matches.length === 1;
-        const productName = isAmbiguous
-          ? `${originalName} - Rollo ${roll.anchoCm} cm`
-          : originalName;
+        const canMerge = matches.length === 1 && (seededRollMatches.length === 1 || !isAmbiguous);
+        const productName = seededRollMatches.length === 1
+          ? seededRollMatches[0].nombre
+          : isAmbiguous
+            ? `${originalName} - Rollo ${roll.anchoCm} cm`
+            : originalName;
         const product = canMerge ? matches[0] : productRepository.create();
 
         product.nombre = productName;

@@ -117,6 +117,11 @@ export class CreateInventoryRollDto {
 
   @IsEnum(InventoryRollCategory)
   category: InventoryRollCategory;
+
+  @IsNumber({ maxDecimalPlaces: 3 })
+  @Min(0)
+  @Max(999999999.999)
+  consumoPromedioSemanal: number;
 }
 
 export class UpdateInventoryRollDto {
@@ -136,6 +141,12 @@ export class UpdateInventoryRollDto {
   @IsOptional()
   @IsEnum(InventoryRollCategory)
   category?: InventoryRollCategory;
+
+  @IsOptional()
+  @IsNumber({ maxDecimalPlaces: 3 })
+  @Min(0)
+  @Max(999999999.999)
+  consumoPromedioSemanal?: number;
 
   @IsOptional()
   @IsBoolean()

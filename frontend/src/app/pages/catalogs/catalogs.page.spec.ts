@@ -13,7 +13,7 @@ describe('CatalogsPage', () => {
   ];
   const products: CatalogoItem[] = [
     { id: 1, nombre: 'Harina', category: ProductCategory.MATERIA_PRIMA, activo: true },
-    { id: 2, nombre: 'Rollo de masa', category: ProductCategory.ROLLO, anchoCm: 26, rollCategory: CategoriaRolloInventario.PAN_MASA, activo: true },
+    { id: 2, nombre: 'Rollo de masa', category: ProductCategory.ROLLO, anchoCm: 26, rollCategory: CategoriaRolloInventario.PAN_MASA, consumoPromedioSemanal: 6.5, activo: true },
     { id: 3, nombre: 'Núcleo', category: ProductCategory.INSUMO_ADICIONAL, unidad: 'unidad', activo: true },
     { id: 4, nombre: 'Bolsa para pan', category: ProductCategory.BOLSA, cantidadPorPaquete: 10, activo: true }
   ];
@@ -22,6 +22,7 @@ describe('CatalogsPage', () => {
     apiService = jasmine.createSpyObj<ApiService>('ApiService', [
       'getSuppliers',
       'getProducts',
+      'createProduct',
       'updateProduct'
     ]);
     apiService.getSuppliers.and.returnValue(of(suppliers));
@@ -43,6 +44,8 @@ describe('CatalogsPage', () => {
     page.productSearch = '26 cm';
     expect(page.productsForCategory(ProductCategory.ROLLO).map((item) => item.id)).toEqual([2]);
     expect(page.productsForCategory(ProductCategory.MATERIA_PRIMA)).toEqual([]);
+    page.productSearch = '6.5';
+    expect(page.productsForCategory(ProductCategory.ROLLO).map((item) => item.id)).toEqual([2]);
     page.productSearch = '10 unidades';
     expect(page.productsForCategory(ProductCategory.BOLSA).map((item) => item.id)).toEqual([4]);
     expect(page.productDetails(products[3])).toBe('10 unidades por paquete');
@@ -57,6 +60,63 @@ describe('CatalogsPage', () => {
     expect(page.isEditingProduct).toBeTrue();
     expect(page.productName).toBe('Rollo de masa');
     expect(page.productRollWidthCm).toBe('26');
+    expect(page.productWeeklyConsumption).toBe(6.5);
+  });
+
+  it('updates the weekly consumption for rolls and accepts zero', () => {
+    const fixture = TestBed.createComponent(CatalogsPage);
+    const page = fixture.componentInstance;
+    fixture.detectChanges();
+    const updatedProduct = { ...products[1], consumoPromedioSemanal: 0 };
+    apiService.updateProduct.and.returnValue(of(updatedProduct));
+    page.beginProductEdit(products[1]);
+    page.productWeeklyConsumption = 0;
+
+    page.saveModal();
+
+    expect(apiService.updateProduct).toHaveBeenCalledWith(2, {
+      nombre: 'Rollo de masa',
+      category: ProductCategory.ROLLO,
+      anchoCm: 26,
+      rollCategory: CategoriaRolloInventario.PAN_MASA,
+      consumoPromedioSemanal: 0
+    });
+  });
+
+  it('creates rolls with a validated weekly consumption value', () => {
+    const fixture = TestBed.createComponent(CatalogsPage);
+    const page = fixture.componentInstance;
+    fixture.detectChanges();
+    apiService.createProduct.and.returnValue(of(products[1]));
+    page.openCreateProduct();
+    page.productName = 'Rollo nuevo';
+    page.productCategory = ProductCategory.ROLLO;
+    page.productRollWidthCm = '28';
+    page.productRollCategory = CategoriaRolloInventario.PAN_MASA;
+    page.productWeeklyConsumption = 12.75;
+
+    page.saveModal();
+
+    expect(apiService.createProduct).toHaveBeenCalledWith({
+      nombre: 'Rollo nuevo',
+      category: ProductCategory.ROLLO,
+      anchoCm: 28,
+      rollCategory: CategoriaRolloInventario.PAN_MASA,
+      consumoPromedioSemanal: 12.75
+    });
+  });
+
+  it('rejects negative weekly consumption before saving a roll', () => {
+    const fixture = TestBed.createComponent(CatalogsPage);
+    const page = fixture.componentInstance;
+    fixture.detectChanges();
+    page.beginProductEdit(products[1]);
+    page.productWeeklyConsumption = -0.1;
+
+    page.saveModal();
+
+    expect(page.modalError).toContain('consumo promedio semanal');
+    expect(apiService.updateProduct).not.toHaveBeenCalled();
   });
 
   it('saves category changes and the new category details from the edit modal', () => {

@@ -45,7 +45,8 @@ describe('MockDataService catalogs and product lines', () => {
       nombre: 'Rollo temporal',
       category: ProductCategory.ROLLO,
       anchoCm: 26,
-      rollCategory: CategoriaRolloInventario.PAN_MASA
+      rollCategory: CategoriaRolloInventario.PAN_MASA,
+      consumoPromedioSemanal: 0
     }));
     expect(createdRoll).toEqual(jasmine.objectContaining({
       category: ProductCategory.ROLLO,
@@ -136,12 +137,14 @@ describe('MockDataService catalogs and product lines', () => {
     const roll = await firstValueFrom(service.updateProduct(product.id, {
       category: ProductCategory.ROLLO,
       anchoCm: 26,
-      rollCategory: CategoriaRolloInventario.PAN_MASA
+      rollCategory: CategoriaRolloInventario.PAN_MASA,
+      consumoPromedioSemanal: 3.5
     }));
     expect(roll).toEqual(jasmine.objectContaining({
       category: ProductCategory.ROLLO,
       anchoCm: 26,
       rollCategory: CategoriaRolloInventario.PAN_MASA,
+      consumoPromedioSemanal: 3.5,
       unidad: null
     }));
 

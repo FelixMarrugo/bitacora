@@ -55,6 +55,7 @@ export class CatalogsPage implements OnInit {
   productCategory = ProductCategory.MATERIA_PRIMA;
   productRollWidthCm = '';
   productRollCategory: CategoriaRolloInventario | '' = '';
+  productWeeklyConsumption: number | null = null;
   productSupplyUnit = 'unidad';
   productBagQuantityPerPackage = '';
 
@@ -156,6 +157,7 @@ export class CatalogsPage implements OnInit {
     this.productCategory = item.category;
     this.productRollWidthCm = String(item.anchoCm ?? '');
     this.productRollCategory = item.rollCategory ?? '';
+    this.productWeeklyConsumption = item.consumoPromedioSemanal ?? null;
     this.productSupplyUnit = item.unidad ?? '';
     this.productBagQuantityPerPackage = String(item.cantidadPorPaquete ?? '');
     this.modal = 'edit-product';
@@ -230,7 +232,10 @@ export class CatalogsPage implements OnInit {
     if (item.category === ProductCategory.ROLLO) {
       const widthSuffix = ` - Rollo ${item.anchoCm} cm`;
       const width = item.nombre.endsWith(widthSuffix) ? '' : `${item.anchoCm} cm · `;
-      return `${width}${item.rollCategory ?? ''}`.trim();
+      const consumption = item.consumoPromedioSemanal === null || item.consumoPromedioSemanal === undefined
+        ? 'Consumo promedio semanal sin definir'
+        : `Consumo promedio semanal: ${item.consumoPromedioSemanal}`;
+      return `${width}${item.rollCategory ?? ''} · ${consumption}`.trim();
     }
     return item.category === ProductCategory.INSUMO_ADICIONAL
       ? `Unidad: ${item.unidad ?? 'unidad'}`
@@ -274,15 +279,27 @@ export class CatalogsPage implements OnInit {
     }
 
     const category = this.productCategory;
-    const details: Pick<CatalogoItem, 'anchoCm' | 'rollCategory' | 'unidad' | 'cantidadPorPaquete'> = {};
+    const details: Pick<CatalogoItem, 'anchoCm' | 'rollCategory' | 'unidad' | 'cantidadPorPaquete' | 'consumoPromedioSemanal'> = {};
     if (category === ProductCategory.ROLLO) {
       const anchoCm = Number(this.productRollWidthCm);
       if (!Number.isInteger(anchoCm) || anchoCm < 1 || anchoCm > 999 || !this.productRollCategory) {
         this.modalError = 'Para un rollo, ingresa un ancho entre 1 y 999 cm y selecciona su grupo.';
         return;
       }
+      const consumoPromedioSemanal = this.productWeeklyConsumption;
+      if (
+        consumoPromedioSemanal === null ||
+        !Number.isFinite(consumoPromedioSemanal) ||
+        consumoPromedioSemanal < 0 ||
+        consumoPromedioSemanal > 999999999.999 ||
+        Number(consumoPromedioSemanal.toFixed(3)) !== consumoPromedioSemanal
+      ) {
+        this.modalError = 'El consumo promedio semanal debe ser un número entre 0 y 999999999.999, con hasta 3 decimales.';
+        return;
+      }
       details.anchoCm = anchoCm;
       details.rollCategory = this.productRollCategory;
+      details.consumoPromedioSemanal = consumoPromedioSemanal;
     } else if (category === ProductCategory.INSUMO_ADICIONAL) {
       const unidad = this.productSupplyUnit.trim();
       if (!unidad || unidad.length > 30) {
@@ -335,6 +352,7 @@ export class CatalogsPage implements OnInit {
     this.productCategory = ProductCategory.MATERIA_PRIMA;
     this.productRollWidthCm = '';
     this.productRollCategory = '';
+    this.productWeeklyConsumption = null;
     this.productSupplyUnit = 'unidad';
     this.productBagQuantityPerPackage = '';
   }

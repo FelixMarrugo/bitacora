@@ -6,6 +6,7 @@ export interface ExcelSheet {
   name: string;
   headers?: string[];
   rows: Record<string, string | number | boolean | null>[];
+  numberFormats?: Record<string, string>;
 }
 
 @Injectable({
@@ -20,6 +21,19 @@ export class ExcelExportService {
     const workbook = XLSX.utils.book_new();
     for (const sheet of sheets) {
       const worksheet = XLSX.utils.json_to_sheet(sheet.rows, { header: sheet.headers });
+      for (const [header, format] of Object.entries(sheet.numberFormats ?? {})) {
+        const headers = sheet.headers ?? Object.keys(sheet.rows[0] ?? {});
+        const columnIndex = headers.indexOf(header);
+        if (columnIndex < 0) {
+          throw new Error(`No se encontró la columna "${header}" para aplicar formato numérico.`);
+        }
+        for (let rowIndex = 1; rowIndex <= sheet.rows.length; rowIndex += 1) {
+          const cell = worksheet[XLSX.utils.encode_cell({ r: rowIndex, c: columnIndex })];
+          if (cell && typeof cell.v === 'number') {
+            cell.z = format;
+          }
+        }
+      }
       XLSX.utils.book_append_sheet(workbook, worksheet, sheet.name);
     }
 
@@ -47,7 +61,9 @@ export class ExcelExportService {
       Rollo: roll.nombre,
       'Ancho (cm)': roll.anchoCm,
       'Cantidad de rollos': roll.details.reduce((total, detail) => total + Number(detail.quantity), 0),
-      'Total kilos': roll.totalKg
+      'Total kilos': roll.totalKg,
+      'Consumo promedio semanal': roll.consumoPromedioSemanal ?? 'Sin definir',
+      'Semanas disponibles': roll.semanasDisponibles ?? 'No calculable'
     })));
     const rollDetailRows = reports.flatMap((report) => report.rollTotals.flatMap((roll) =>
       roll.details.map((detail) => ({
@@ -86,8 +102,12 @@ export class ExcelExportService {
       },
       {
         name: 'Rollos',
-        headers: ['ID inventario', 'Fecha', 'Categoría', 'Rollo', 'Ancho (cm)', 'Cantidad de rollos', 'Total kilos'],
-        rows: rollRows
+        headers: ['ID inventario', 'Fecha', 'Categoría', 'Rollo', 'Ancho (cm)', 'Cantidad de rollos', 'Total kilos', 'Consumo promedio semanal', 'Semanas disponibles'],
+        rows: rollRows,
+        numberFormats: {
+          'Consumo promedio semanal': '0.0##',
+          'Semanas disponibles': '0.00'
+        }
       },
       {
         name: 'Resumen',

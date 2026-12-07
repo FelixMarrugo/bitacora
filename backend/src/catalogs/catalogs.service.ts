@@ -58,7 +58,7 @@ export class CatalogsService {
   async createProduct(dto: CreateCatalogItemDto) {
     const nombre = dto.nombre.trim();
     this.validateName(nombre);
-    const details = this.getProductDetails(dto.category, dto);
+    const details = this.getProductDetails(dto.category, dto, true);
     await this.ensureUniqueProduct(dto.category, nombre, details.anchoCm);
 
     return this.productRepository.save(this.productRepository.create({
@@ -115,8 +115,10 @@ export class CatalogsService {
       rollCategory: dto.rollCategory ?? (categoryChanged ? undefined : product.rollCategory ?? undefined),
       unidad: dto.unidad ?? (categoryChanged ? undefined : product.unidad ?? undefined),
       cantidadPorPaquete: dto.cantidadPorPaquete ??
-        (categoryChanged ? undefined : product.cantidadPorPaquete ?? undefined)
-    });
+        (categoryChanged ? undefined : product.cantidadPorPaquete ?? undefined),
+      consumoPromedioSemanal: dto.consumoPromedioSemanal ??
+        (categoryChanged ? undefined : product.consumoPromedioSemanal ?? undefined)
+    }, categoryChanged && category === ProductCategory.ROLLO);
     await this.ensureUniqueProduct(category, nombre, details.anchoCm, id);
 
     if (dto.nombre !== undefined) {
@@ -127,6 +129,7 @@ export class CatalogsService {
     product.rollCategory = details.rollCategory;
     product.unidad = details.unidad;
     product.cantidadPorPaquete = details.cantidadPorPaquete;
+    product.consumoPromedioSemanal = details.consumoPromedioSemanal;
     if (dto.activo !== undefined) {
       product.activo = dto.activo;
     }
@@ -162,18 +165,26 @@ export class CatalogsService {
 
   private getProductDetails(
     category: ProductCategory,
-    details: Pick<CreateCatalogItemDto, 'anchoCm' | 'rollCategory' | 'unidad' | 'cantidadPorPaquete'>
-  ): Pick<Product, 'anchoCm' | 'rollCategory' | 'unidad' | 'cantidadPorPaquete'> {
+    details: Pick<CreateCatalogItemDto, 'anchoCm' | 'rollCategory' | 'unidad' | 'cantidadPorPaquete' | 'consumoPromedioSemanal'>,
+    requireRollConsumption = false
+  ): Pick<Product, 'anchoCm' | 'rollCategory' | 'unidad' | 'cantidadPorPaquete' | 'consumoPromedioSemanal'> {
     if (category === ProductCategory.MATERIA_PRIMA) {
       if (
         details.anchoCm !== undefined ||
         details.rollCategory !== undefined ||
         details.unidad !== undefined ||
-        details.cantidadPorPaquete !== undefined
+        details.cantidadPorPaquete !== undefined ||
+        details.consumoPromedioSemanal !== undefined
       ) {
-        throw new BadRequestException('Materia prima no admite ancho, grupo de rollo, unidad ni cantidad por paquete.');
+        throw new BadRequestException('Materia prima no admite detalles de rollo, unidad, paquete ni consumo semanal.');
       }
-      return { anchoCm: null, rollCategory: null, unidad: null, cantidadPorPaquete: null };
+      return {
+        anchoCm: null,
+        rollCategory: null,
+        unidad: null,
+        cantidadPorPaquete: null,
+        consumoPromedioSemanal: null
+      };
     }
 
     if (category === ProductCategory.ROLLO) {
@@ -183,15 +194,22 @@ export class CatalogsService {
         details.anchoCm! > 999 ||
         !details.rollCategory ||
         details.unidad !== undefined ||
-        details.cantidadPorPaquete !== undefined
+        details.cantidadPorPaquete !== undefined ||
+        requireRollConsumption && details.consumoPromedioSemanal === undefined ||
+        details.consumoPromedioSemanal !== undefined &&
+          (!Number.isFinite(details.consumoPromedioSemanal) ||
+            details.consumoPromedioSemanal < 0 ||
+            details.consumoPromedioSemanal > 999999999.999 ||
+            Number(details.consumoPromedioSemanal.toFixed(3)) !== details.consumoPromedioSemanal)
       ) {
-        throw new BadRequestException('El rollo requiere un ancho entre 1 y 999 cm y un grupo válido.');
+        throw new BadRequestException('El rollo requiere ancho y grupo válidos, y un consumo promedio semanal entre 0 y 999999999.999 con hasta 3 decimales.');
       }
       return {
         anchoCm: details.anchoCm,
         rollCategory: details.rollCategory,
         unidad: null,
-        cantidadPorPaquete: null
+        cantidadPorPaquete: null,
+        consumoPromedioSemanal: details.consumoPromedioSemanal ?? null
       };
     }
 
@@ -202,11 +220,18 @@ export class CatalogsService {
         unidad.length > 30 ||
         details.anchoCm !== undefined ||
         details.rollCategory !== undefined ||
-        details.cantidadPorPaquete !== undefined
+        details.cantidadPorPaquete !== undefined ||
+        details.consumoPromedioSemanal !== undefined
       ) {
         throw new BadRequestException('El insumo requiere una unidad de hasta 30 caracteres.');
       }
-      return { anchoCm: null, rollCategory: null, unidad, cantidadPorPaquete: null };
+      return {
+        anchoCm: null,
+        rollCategory: null,
+        unidad,
+        cantidadPorPaquete: null,
+        consumoPromedioSemanal: null
+      };
     }
 
     if (category === ProductCategory.BOLSA) {
@@ -215,7 +240,8 @@ export class CatalogsService {
         details.cantidadPorPaquete! < 1 ||
         details.anchoCm !== undefined ||
         details.rollCategory !== undefined ||
-        details.unidad !== undefined
+        details.unidad !== undefined ||
+        details.consumoPromedioSemanal !== undefined
       ) {
         throw new BadRequestException('La bolsa requiere una cantidad entera positiva por paquete.');
       }
@@ -223,7 +249,8 @@ export class CatalogsService {
         anchoCm: null,
         rollCategory: null,
         unidad: null,
-        cantidadPorPaquete: details.cantidadPorPaquete
+        cantidadPorPaquete: details.cantidadPorPaquete,
+        consumoPromedioSemanal: null
       };
     }
 

@@ -121,6 +121,11 @@ export class MockDataService {
     if (!nombre) {
       return throwError(() => new Error('El nombre es obligatorio.'));
     }
+    if (payload.category === ProductCategory.ROLLO && !this.isValidWeeklyConsumption(payload.consumoPromedioSemanal)) {
+      return throwError(() => new Error(
+        'El consumo promedio semanal del rollo debe ser un número entre 0 y 999999999.999, con hasta 3 decimales.'
+      ));
+    }
     if (products.some((item) =>
       item.category === payload.category &&
       item.nombre.toLocaleLowerCase() === nombre.toLocaleLowerCase() &&
@@ -142,7 +147,7 @@ export class MockDataService {
 
   updateProduct(
     id: number,
-    changes: Partial<Pick<CatalogoItem, 'nombre' | 'category' | 'anchoCm' | 'rollCategory' | 'unidad' | 'cantidadPorPaquete' | 'activo'>>
+    changes: Partial<Pick<CatalogoItem, 'nombre' | 'category' | 'anchoCm' | 'rollCategory' | 'unidad' | 'cantidadPorPaquete' | 'consumoPromedioSemanal' | 'activo'>>
   ): Observable<CatalogoItem> {
     const products = this.readCatalog(this.productStorageKey) ?? [];
     const index = products.findIndex((item) => item.id === id);
@@ -166,6 +171,9 @@ export class MockDataService {
     const cantidadPorPaquete = category === ProductCategory.BOLSA
       ? changes.cantidadPorPaquete ?? (categoryChanged ? undefined : current.cantidadPorPaquete)
       : null;
+    const consumoPromedioSemanal = category === ProductCategory.ROLLO
+      ? changes.consumoPromedioSemanal ?? (categoryChanged ? undefined : current.consumoPromedioSemanal)
+      : null;
     if (category === ProductCategory.ROLLO && (
       !Number.isInteger(anchoCm) ||
       Number(anchoCm) < 1 ||
@@ -186,6 +194,17 @@ export class MockDataService {
     )) {
       return throwError(() => new Error('La bolsa requiere una cantidad entera positiva por paquete.'));
     }
+    if (
+      category === ProductCategory.ROLLO &&
+      ((categoryChanged && !this.isValidWeeklyConsumption(consumoPromedioSemanal)) ||
+        consumoPromedioSemanal !== undefined &&
+          consumoPromedioSemanal !== null &&
+          !this.isValidWeeklyConsumption(consumoPromedioSemanal))
+    ) {
+      return throwError(() => new Error(
+        'El consumo promedio semanal del rollo debe ser un número entre 0 y 999999999.999, con hasta 3 decimales.'
+      ));
+    }
     if (products.some((item) =>
       item.id !== id &&
       item.category === category &&
@@ -204,6 +223,7 @@ export class MockDataService {
       rollCategory,
       unidad,
       cantidadPorPaquete,
+      consumoPromedioSemanal,
       ...(changes.activo !== undefined && { activo: changes.activo })
     };
     this.saveCatalog(this.productStorageKey, products);
@@ -353,6 +373,7 @@ export class MockDataService {
         anchoCm: item.anchoCm ?? null,
         rollCategory: item.rollCategory ?? null,
         unidad: item.unidad ?? null,
+        consumoPromedioSemanal: item.consumoPromedioSemanal ?? null,
         activo: item.activo ?? true
       }));
     }
@@ -454,6 +475,15 @@ export class MockDataService {
     const value = new Date(`${date}T00:00:00`);
     const now = new Date();
     return value.getFullYear() === now.getFullYear() && value.getMonth() === now.getMonth();
+  }
+
+  private isValidWeeklyConsumption(value: number | null | undefined): value is number {
+    return value !== null &&
+      value !== undefined &&
+      Number.isFinite(value) &&
+      value >= 0 &&
+      value <= 999999999.999 &&
+      Number(value.toFixed(3)) === value;
   }
 
   private toLocalDate(date: Date): string {

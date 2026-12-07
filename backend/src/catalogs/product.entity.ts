@@ -1,4 +1,5 @@
 import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn } from 'typeorm';
+import { decimalNumberTransformer } from '../inventory/decimal.transformer';
 import { InventoryRollCategory } from '../inventory/inventory-roll-category.enum';
 import { ProductCategory } from './product-category.enum';
 
@@ -24,6 +25,15 @@ export class Product {
 
   @Column({ type: 'int', nullable: true })
   cantidadPorPaquete?: number | null;
+
+  @Column({
+    type: 'decimal',
+    precision: 12,
+    scale: 3,
+    nullable: true,
+    transformer: decimalNumberTransformer
+  })
+  consumoPromedioSemanal?: number | null;
 
   @Column({ type: 'boolean', default: true })
   activo: boolean;

@@ -13,6 +13,8 @@ export class InventoryRoll {
   @Column({ type: 'int' })
   anchoCm: number;
 
+  consumoPromedioSemanal: number | null;
+
   @Column({
     type: 'enum',
     enum: InventoryRollCategory,

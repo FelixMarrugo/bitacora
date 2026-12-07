@@ -31,6 +31,8 @@ describe('ExcelExportService', () => {
           category: CategoriaRolloInventario.PAN_MASA,
           nombre: 'Rollo de prueba',
           anchoCm: 24,
+          consumoPromedioSemanal: 25,
+          semanasDisponibles: 20.23,
           details: [
             { weightKg: 15.9, quantity: 23, totalKg: 365.7 },
             { weightKg: 7, quantity: 20, totalKg: 140 }
@@ -42,6 +44,18 @@ describe('ExcelExportService', () => {
           category: CategoriaRolloInventario.GENERICOS,
           nombre: 'Rollo sin existencias',
           anchoCm: 36,
+          consumoPromedioSemanal: 0,
+          semanasDisponibles: 0,
+          details: [],
+          totalKg: 0
+        },
+        {
+          rollId: 3,
+          category: CategoriaRolloInventario.HOGAZA,
+          nombre: 'Rollo sin promedio',
+          anchoCm: 28,
+          consumoPromedioSemanal: null,
+          semanasDisponibles: null,
           details: [],
           totalKg: 0
         }
@@ -61,14 +75,27 @@ describe('ExcelExportService', () => {
       jasmine.objectContaining({
         Rollo: 'Rollo de prueba',
         'Cantidad de rollos': 43,
-        'Total kilos': 505.7
+        'Total kilos': 505.7,
+        'Consumo promedio semanal': 25,
+        'Semanas disponibles': 20.23
       }),
       jasmine.objectContaining({
         Rollo: 'Rollo sin existencias',
         'Cantidad de rollos': 0,
-        'Total kilos': 0
+        'Total kilos': 0,
+        'Consumo promedio semanal': 0,
+        'Semanas disponibles': 0
+      }),
+      jasmine.objectContaining({
+        Rollo: 'Rollo sin promedio',
+        'Consumo promedio semanal': 'Sin definir',
+        'Semanas disponibles': 'No calculable'
       })
     ]);
+    expect(rollSheet?.numberFormats).toEqual({
+      'Consumo promedio semanal': '0.0##',
+      'Semanas disponibles': '0.00'
+    });
     expect(bagSheet?.rows).toEqual([jasmine.objectContaining({
       Bolsa: 'Bolsa pan',
       Paquetes: 4,

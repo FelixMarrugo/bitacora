@@ -2,13 +2,15 @@ import {
   IsBoolean,
   IsEnum,
   IsInt,
+  IsNumber,
   IsOptional,
   IsString,
   Matches,
   Max,
   MaxLength,
   Min,
-  MinLength
+  MinLength,
+  ValidateIf
 } from 'class-validator';
 import { InventoryRollCategory } from '../../inventory/inventory-roll-category.enum';
 import { ProductCategory } from '../product-category.enum';
@@ -45,6 +47,12 @@ export class CreateCatalogItemDto {
   @Min(1)
   @Max(2147483647)
   cantidadPorPaquete?: number;
+
+  @IsOptional()
+  @IsNumber({ maxDecimalPlaces: 3 })
+  @Min(0)
+  @Max(999999999.999)
+  consumoPromedioSemanal?: number;
 }
 
 export class UpdateCatalogItemDto {
@@ -81,6 +89,12 @@ export class UpdateCatalogItemDto {
   @Min(1)
   @Max(2147483647)
   cantidadPorPaquete?: number;
+
+  @ValidateIf((_object, value) => value !== undefined)
+  @IsNumber({ maxDecimalPlaces: 3 })
+  @Min(0)
+  @Max(999999999.999)
+  consumoPromedioSemanal?: number;
 
   @IsOptional()
   @IsBoolean()

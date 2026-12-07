@@ -49,12 +49,14 @@
                 <th class="px-3 py-3" scope="col">Producto</th>
                 <th class="px-3 py-3 text-right" scope="col">Cantidad de rollos</th>
                 <th class="px-3 py-3 text-right" scope="col">Total (kg)</th>
+                <th class="hidden px-3 py-3 text-right lg:table-cell" scope="col">Consumo promedio semanal</th>
+                <th class="hidden px-3 py-3 text-right lg:table-cell" scope="col">Semanas disponibles</th>
                 <th class="px-3 py-3 text-center" scope="col">Detalle</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100 dark:divide-slate-700">
               <tr *ngIf="category.rolls.length === 0">
-                <td colspan="4" class="px-3 py-8 text-center text-slate-500 dark:text-slate-400">No hay productos registrados en esta categoría.</td>
+                <td colspan="6" class="px-3 py-8 text-center text-slate-500 dark:text-slate-400">No hay productos registrados en esta categoría.</td>
               </tr>
               <ng-container *ngFor="let roll of category.rolls; let rollIndex = index">
                 <!-- Fila principal del producto -->
@@ -70,6 +72,19 @@
                         {{ roll.details.length }} entradas
                       </span>
                     </div>
+                    <p class="mt-1 text-xs font-medium text-sky-700 dark:text-sky-300 lg:hidden">
+                      Consumo promedio semanal:
+                      <ng-container *ngIf="roll.consumoPromedioSemanal !== null; else undefinedConsumptionMobile">
+                        {{ roll.consumoPromedioSemanal | number:'1.0-3' }}
+                      </ng-container>
+                      <ng-template #undefinedConsumptionMobile>Sin definir</ng-template>
+                      <span class="px-1 text-slate-400 dark:text-slate-500">·</span>
+                      Semanas disponibles:
+                      <ng-container *ngIf="roll.semanasDisponibles !== null; else undefinedWeeksMobile">
+                        {{ roll.semanasDisponibles | number:'1.2-2' }}
+                      </ng-container>
+                      <ng-template #undefinedWeeksMobile>No calculable</ng-template>
+                    </p>
                   </th>
                   <td class="px-3 py-3.5 text-right font-medium text-slate-800 dark:text-slate-200">
                     <ng-container *ngIf="roll.details.length > 0; else noRollCount">
@@ -81,6 +96,18 @@
                   </td>
                   <td class="px-3 py-3.5 text-right font-bold text-slate-900 dark:text-slate-100">
                     {{ roll.totalKg | number:'1.0-3' }} kg
+                  </td>
+                  <td class="hidden px-3 py-3.5 text-right font-medium text-slate-800 dark:text-slate-200 lg:table-cell">
+                    <ng-container *ngIf="roll.consumoPromedioSemanal !== null; else undefinedConsumption">
+                      {{ roll.consumoPromedioSemanal | number:'1.0-3' }}
+                    </ng-container>
+                    <ng-template #undefinedConsumption>Sin definir</ng-template>
+                  </td>
+                  <td class="hidden px-3 py-3.5 text-right font-semibold text-slate-900 dark:text-slate-100 lg:table-cell">
+                    <ng-container *ngIf="roll.semanasDisponibles !== null; else undefinedWeeks">
+                      {{ roll.semanasDisponibles | number:'1.2-2' }}
+                    </ng-container>
+                    <ng-template #undefinedWeeks>No calculable</ng-template>
                   </td>
                   <td class="px-3 py-3.5 text-center">
                     <button
@@ -95,7 +122,7 @@
 
                 <!-- Fila desplegable con el detalle y la multiplicación -->
                 <tr *ngIf="isRollExpanded(roll.rollId)" [ngClass]="rollIndex % 2 === 1 ? 'bg-slate-50/70 dark:bg-slate-800' : 'bg-white dark:bg-slate-900'">
-                  <td colspan="4" class="px-4 py-3">
+                  <td colspan="6" class="px-4 py-3">
                     <div class="rounded-lg border border-slate-200 bg-slate-50/90 p-4 shadow-sm dark:border-slate-600 dark:bg-slate-800">
                       <div class="mb-3 flex items-center justify-between border-b border-slate-200/80 pb-2 dark:border-slate-600">
                         <span class="text-xs font-bold uppercase tracking-wide text-slate-700 dark:text-slate-200">

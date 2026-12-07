@@ -36,6 +36,7 @@ export interface CatalogoItem {
   rollCategory?: CategoriaRolloInventario | null;
   unidad?: string | null;
   cantidadPorPaquete?: number | null;
+  consumoPromedioSemanal?: number | null;
   activo: boolean;
   createdAt?: string | Date;
 }

@@ -72,6 +72,7 @@ export class InventoryService {
       nombre,
       anchoCm: dto.anchoCm,
       rollCategory: dto.category,
+      consumoPromedioSemanal: dto.consumoPromedioSemanal,
       category: ProductCategory.ROLLO
     }));
     return this.toInventoryRoll(product);
@@ -103,6 +104,9 @@ export class InventoryService {
     product.anchoCm = anchoCm;
     if (dto.category !== undefined) {
       product.rollCategory = dto.category;
+    }
+    if (dto.consumoPromedioSemanal !== undefined) {
+      product.consumoPromedioSemanal = dto.consumoPromedioSemanal;
     }
     if (dto.activo !== undefined) {
       product.activo = dto.activo;
@@ -220,6 +224,8 @@ export class InventoryService {
       category: InventoryRollCategory;
       nombre: string;
       anchoCm: number;
+      consumoPromedioSemanal: number | null;
+      semanasDisponibles: number | null;
       details: { weightKg: number; quantity: number; totalKg: number }[];
       totalKg: number;
     }>();
@@ -237,6 +243,8 @@ export class InventoryService {
         category: roll.rollCategory,
         nombre: roll.nombre,
         anchoCm: roll.anchoCm,
+        consumoPromedioSemanal: roll.consumoPromedioSemanal ?? null,
+        semanasDisponibles: null,
         details: [],
         totalKg: 0
       });
@@ -249,6 +257,8 @@ export class InventoryService {
         category: line.rollCategory,
         nombre: line.rollName,
         anchoCm: line.rollWidthCm,
+        consumoPromedioSemanal: null,
+        semanasDisponibles: null,
         details: [],
         totalKg: 0
       };
@@ -262,6 +272,13 @@ export class InventoryService {
       });
       summary.totalKg = this.roundToThree(summary.totalKg + lineTotal);
       rollTotals.set(line.rollId, summary);
+    }
+
+    for (const roll of rollTotals.values()) {
+      roll.semanasDisponibles = this.availableWeeks(
+        roll.totalKg,
+        roll.consumoPromedioSemanal
+      );
     }
 
     return {
@@ -559,6 +576,7 @@ export class InventoryService {
       nombre: product.nombre,
       anchoCm: product.anchoCm,
       category: product.rollCategory,
+      consumoPromedioSemanal: product.consumoPromedioSemanal ?? null,
       activo: product.activo
     };
   }
@@ -599,5 +617,18 @@ export class InventoryService {
 
   private roundToThree(value: number): number {
     return Number(value.toFixed(3));
+  }
+
+  private availableWeeks(
+    stockKg: number,
+    weeklyConsumption: number | null
+  ): number | null {
+    if (weeklyConsumption === null) {
+      return null;
+    }
+    if (weeklyConsumption === 0) {
+      return 0;
+    }
+    return Number((stockKg / weeklyConsumption).toFixed(2));
   }
 }

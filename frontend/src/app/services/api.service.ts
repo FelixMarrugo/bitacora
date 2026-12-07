@@ -131,7 +131,7 @@ export class ApiService {
 
   updateProduct(
     id: number,
-    changes: Partial<Pick<CatalogoItem, 'nombre' | 'category' | 'anchoCm' | 'rollCategory' | 'unidad' | 'cantidadPorPaquete' | 'activo'>>
+    changes: Partial<Pick<CatalogoItem, 'nombre' | 'category' | 'anchoCm' | 'rollCategory' | 'unidad' | 'cantidadPorPaquete' | 'consumoPromedioSemanal' | 'activo'>>
   ) {
     if (environment.useMockData) {
       return this.mockDataService.updateProduct(id, changes);
@@ -144,16 +144,21 @@ export class ApiService {
     return this.http.get<RolloInventario[]>(`${environment.apiUrl}/inventory/catalog/rolls`, { params });
   }
 
-  createInventoryRoll(nombre: string, anchoCm: number, category: CategoriaRolloInventario) {
+  createInventoryRoll(
+    nombre: string,
+    anchoCm: number,
+    category: CategoriaRolloInventario,
+    consumoPromedioSemanal: number
+  ) {
     return this.http.post<RolloInventario>(
       `${environment.apiUrl}/inventory/catalog/rolls`,
-      { nombre, anchoCm, category }
+      { nombre, anchoCm, category, consumoPromedioSemanal }
     );
   }
 
   updateInventoryRoll(
     id: number,
-    changes: Partial<Pick<RolloInventario, 'nombre' | 'anchoCm' | 'category' | 'activo'>>
+    changes: Partial<Pick<RolloInventario, 'nombre' | 'anchoCm' | 'category' | 'consumoPromedioSemanal' | 'activo'>>
   ) {
     return this.http.patch<RolloInventario>(`${environment.apiUrl}/inventory/catalog/rolls/${id}`, changes);
   }

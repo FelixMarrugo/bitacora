@@ -12,6 +12,7 @@ export interface RolloInventario {
   nombre: string;
   anchoCm: number;
   category: CategoriaRolloInventario;
+  consumoPromedioSemanal?: number | null;
   activo: boolean;
 }
 
@@ -83,6 +84,8 @@ export interface ResumenRolloInventario {
   category: CategoriaRolloInventario;
   nombre: string;
   anchoCm: number;
+  consumoPromedioSemanal: number | null;
+  semanasDisponibles: number | null;
   details: { weightKg: number; quantity: number; totalKg: number }[];
   totalKg: number;
 }

@@ -11,6 +11,7 @@ import { UnifiedProductCatalogSchema1796083200000 } from './migrations/179608320
 import { AddBagsCategory1796338860000 } from './migrations/1796338860000-AddBagsCategory';
 import { AddErpEntryDetails1796354400000 } from './migrations/1796354400000-AddErpEntryDetails';
 import { BackfillInvoiceNumbersFromObservations1796355000000 } from './migrations/1796355000000-BackfillInvoiceNumbersFromObservations';
+import { AddWeeklyRollConsumption1796661000000 } from './migrations/1796661000000-AddWeeklyRollConsumption';
 
 @Module({
   imports: [
@@ -33,7 +34,8 @@ import { BackfillInvoiceNumbersFromObservations1796355000000 } from './migration
           UnifiedProductCatalogSchema1796083200000,
           AddBagsCategory1796338860000,
           AddErpEntryDetails1796354400000,
-          BackfillInvoiceNumbersFromObservations1796355000000
+          BackfillInvoiceNumbersFromObservations1796355000000,
+          AddWeeklyRollConsumption1796661000000
         ],
         migrationsRun: true,
         synchronize: configService.get<boolean>('DB_SYNCHRONIZE', true),
