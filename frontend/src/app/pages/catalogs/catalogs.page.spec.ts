@@ -63,6 +63,31 @@ describe('CatalogsPage', () => {
     expect(page.productWeeklyConsumption).toBe(6.5);
   });
 
+  it('updates a product name and an optional raw-material unit of measure', () => {
+    const fixture = TestBed.createComponent(CatalogsPage);
+    const page = fixture.componentInstance;
+    fixture.detectChanges();
+    const updatedProduct: CatalogoItem = {
+      ...products[0],
+      nombre: 'Harina de trigo',
+      unidad: 'kg'
+    };
+    apiService.updateProduct.and.returnValue(of(updatedProduct));
+    page.beginProductEdit(products[0]);
+    page.productName = 'Harina de trigo';
+    page.productSupplyUnit = ' kg ';
+
+    page.saveModal();
+
+    expect(apiService.updateProduct).toHaveBeenCalledWith(1, {
+      nombre: 'Harina de trigo',
+      category: ProductCategory.MATERIA_PRIMA,
+      unidad: 'kg'
+    });
+    expect(page.products[0]).toEqual(updatedProduct);
+    expect(page.productDetails(updatedProduct)).toBe('Unidad de medida: kg');
+  });
+
   it('updates the weekly consumption for rolls and accepts zero', () => {
     const fixture = TestBed.createComponent(CatalogsPage);
     const page = fixture.componentInstance;

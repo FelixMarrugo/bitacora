@@ -111,19 +111,28 @@ export class CatalogsService {
     const category = dto.category ?? product.category;
     const categoryChanged = category !== product.category;
     const details = this.getProductDetails(category, {
-      anchoCm: dto.anchoCm ?? (categoryChanged ? undefined : product.anchoCm ?? undefined),
-      rollCategory: dto.rollCategory ?? (categoryChanged ? undefined : product.rollCategory ?? undefined),
-      unidad: dto.unidad ?? (categoryChanged ? undefined : product.unidad ?? undefined),
-      cantidadPorPaquete: dto.cantidadPorPaquete ??
-        (categoryChanged ? undefined : product.cantidadPorPaquete ?? undefined),
-      consumoPromedioSemanal: dto.consumoPromedioSemanal ??
-        (categoryChanged ? undefined : product.consumoPromedioSemanal ?? undefined)
+      anchoCm: category === ProductCategory.ROLLO
+        ? dto.anchoCm ?? (categoryChanged ? undefined : product.anchoCm ?? undefined)
+        : dto.anchoCm,
+      rollCategory: category === ProductCategory.ROLLO
+        ? dto.rollCategory ?? (categoryChanged ? undefined : product.rollCategory ?? undefined)
+        : dto.rollCategory,
+      unidad: category === ProductCategory.MATERIA_PRIMA ||
+        category === ProductCategory.INSUMO_ADICIONAL
+        ? dto.unidad ?? (categoryChanged ? undefined : product.unidad ?? undefined)
+        : dto.unidad,
+      cantidadPorPaquete: category === ProductCategory.BOLSA
+        ? dto.cantidadPorPaquete ??
+          (categoryChanged ? undefined : product.cantidadPorPaquete ?? undefined)
+        : dto.cantidadPorPaquete,
+      consumoPromedioSemanal: category === ProductCategory.ROLLO
+        ? dto.consumoPromedioSemanal ??
+          (categoryChanged ? undefined : product.consumoPromedioSemanal ?? undefined)
+        : dto.consumoPromedioSemanal
     }, categoryChanged && category === ProductCategory.ROLLO);
     await this.ensureUniqueProduct(category, nombre, details.anchoCm, id);
 
-    if (dto.nombre !== undefined) {
-      product.nombre = nombre;
-    }
+    product.nombre = nombre;
     product.category = category;
     product.anchoCm = details.anchoCm;
     product.rollCategory = details.rollCategory;
@@ -169,19 +178,22 @@ export class CatalogsService {
     requireRollConsumption = false
   ): Pick<Product, 'anchoCm' | 'rollCategory' | 'unidad' | 'cantidadPorPaquete' | 'consumoPromedioSemanal'> {
     if (category === ProductCategory.MATERIA_PRIMA) {
+      const unidad = details.unidad?.trim();
       if (
         details.anchoCm !== undefined ||
         details.rollCategory !== undefined ||
-        details.unidad !== undefined ||
         details.cantidadPorPaquete !== undefined ||
-        details.consumoPromedioSemanal !== undefined
+        details.consumoPromedioSemanal !== undefined ||
+        (unidad !== undefined && unidad.length > 30)
       ) {
-        throw new BadRequestException('Materia prima no admite detalles de rollo, unidad, paquete ni consumo semanal.');
+        throw new BadRequestException(
+          'La materia prima admite una unidad de medida opcional de hasta 30 caracteres y no admite detalles de rollo, paquete ni consumo semanal.'
+        );
       }
       return {
         anchoCm: null,
         rollCategory: null,
-        unidad: null,
+        unidad: unidad || null,
         cantidadPorPaquete: null,
         consumoPromedioSemanal: null
       };

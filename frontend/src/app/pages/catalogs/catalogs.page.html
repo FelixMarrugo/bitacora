@@ -344,6 +344,18 @@
               <option *ngFor="let category of productCategories" [ngValue]="category">{{ productCategoryLabel(category) }}</option>
             </select>
           </label>
+          <label *ngIf="productCategory === ProductCategory.MATERIA_PRIMA" class="grid gap-1.5 text-sm font-medium text-slate-700 dark:text-slate-300">
+            Unidad de medida (opcional)
+            <input
+              class="rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-sky-600 focus:outline-none focus:ring-4 focus:ring-sky-100 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100"
+              type="text"
+              name="modalRawMaterialUnit"
+              [(ngModel)]="productSupplyUnit"
+              maxlength="30"
+              placeholder="Ej. kg, litro, unidad"
+              autocomplete="off"
+            >
+          </label>
           <ng-container *ngIf="productCategory === ProductCategory.ROLLO">
             <label class="grid gap-1.5 text-sm font-medium text-slate-700">
               Ancho (cm)

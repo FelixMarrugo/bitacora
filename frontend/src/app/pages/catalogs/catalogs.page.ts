@@ -229,6 +229,9 @@ export class CatalogsPage implements OnInit {
   }
 
   productDetails(item: CatalogoItem): string {
+    if (item.category === ProductCategory.MATERIA_PRIMA) {
+      return item.unidad ? `Unidad de medida: ${item.unidad}` : 'Unidad de medida sin definir';
+    }
     if (item.category === ProductCategory.ROLLO) {
       const widthSuffix = ` - Rollo ${item.anchoCm} cm`;
       const width = item.nombre.endsWith(widthSuffix) ? '' : `${item.anchoCm} cm · `;
@@ -280,7 +283,16 @@ export class CatalogsPage implements OnInit {
 
     const category = this.productCategory;
     const details: Pick<CatalogoItem, 'anchoCm' | 'rollCategory' | 'unidad' | 'cantidadPorPaquete' | 'consumoPromedioSemanal'> = {};
-    if (category === ProductCategory.ROLLO) {
+    if (category === ProductCategory.MATERIA_PRIMA) {
+      const unidad = this.productSupplyUnit.trim();
+      if (unidad.length > 30) {
+        this.modalError = 'La unidad de medida admite hasta 30 caracteres.';
+        return;
+      }
+      if (unidad) {
+        details.unidad = unidad;
+      }
+    } else if (category === ProductCategory.ROLLO) {
       const anchoCm = Number(this.productRollWidthCm);
       if (!Number.isInteger(anchoCm) || anchoCm < 1 || anchoCm > 999 || !this.productRollCategory) {
         this.modalError = 'Para un rollo, ingresa un ancho entre 1 y 999 cm y selecciona su grupo.';

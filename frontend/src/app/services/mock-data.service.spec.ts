@@ -172,4 +172,27 @@ describe('MockDataService catalogs and product lines', () => {
       rollCategory: null
     }));
   });
+
+  it('renames raw materials and stores their optional unit of measure', async () => {
+    const product = await firstValueFrom(service.createProduct({
+      nombre: 'Harina temporal',
+      category: ProductCategory.MATERIA_PRIMA
+    }));
+
+    const updated = await firstValueFrom(service.updateProduct(product.id, {
+      nombre: 'Harina de trigo',
+      unidad: ' kg '
+    }));
+
+    expect(updated).toEqual(jasmine.objectContaining({
+      nombre: 'Harina de trigo',
+      category: ProductCategory.MATERIA_PRIMA,
+      unidad: 'kg'
+    }));
+    expect(await firstValueFrom(service.getProducts())).toContain(jasmine.objectContaining({
+      id: product.id,
+      nombre: 'Harina de trigo',
+      unidad: 'kg'
+    }));
+  });
 });

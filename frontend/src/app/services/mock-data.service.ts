@@ -126,6 +126,12 @@ export class MockDataService {
         'El consumo promedio semanal del rollo debe ser un número entre 0 y 999999999.999, con hasta 3 decimales.'
       ));
     }
+    const rawMaterialUnit = payload.category === ProductCategory.MATERIA_PRIMA
+      ? payload.unidad?.trim()
+      : undefined;
+    if (rawMaterialUnit && rawMaterialUnit.length > 30) {
+      return throwError(() => new Error('La unidad de medida de la materia prima admite hasta 30 caracteres.'));
+    }
     if (products.some((item) =>
       item.category === payload.category &&
       item.nombre.toLocaleLowerCase() === nombre.toLocaleLowerCase() &&
@@ -138,6 +144,7 @@ export class MockDataService {
       ...payload,
       id: this.nextProductId++,
       nombre,
+      ...(payload.category === ProductCategory.MATERIA_PRIMA && { unidad: rawMaterialUnit || null }),
       activo: true
     };
     products.push(product);
@@ -165,7 +172,8 @@ export class MockDataService {
     const rollCategory = category === ProductCategory.ROLLO
       ? changes.rollCategory ?? (categoryChanged ? undefined : current.rollCategory)
       : null;
-    const unidad = category === ProductCategory.INSUMO_ADICIONAL
+    const unidad = category === ProductCategory.MATERIA_PRIMA ||
+      category === ProductCategory.INSUMO_ADICIONAL
       ? changes.unidad?.trim() ?? (categoryChanged ? undefined : current.unidad)
       : null;
     const cantidadPorPaquete = category === ProductCategory.BOLSA
@@ -186,6 +194,9 @@ export class MockDataService {
       !unidad || unidad.length > 30
     )) {
       return throwError(() => new Error('El insumo requiere una unidad de hasta 30 caracteres.'));
+    }
+    if (category === ProductCategory.MATERIA_PRIMA && unidad && unidad.length > 30) {
+      return throwError(() => new Error('La unidad de medida de la materia prima admite hasta 30 caracteres.'));
     }
     if (category === ProductCategory.BOLSA && (
       !Number.isInteger(cantidadPorPaquete) ||
