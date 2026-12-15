@@ -29,6 +29,11 @@
               {
                 "glob": "**/*",
                 "input": "public"
+              },
+              {
+                "glob": "inventario.png",
+                "input": "icon",
+                "output": ""
               }
             ],
             "styles": [
