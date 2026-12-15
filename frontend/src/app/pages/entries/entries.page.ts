@@ -1,12 +1,16 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { IonicModule } from '@ionic/angular/lazy';
+import { ActionSheetController, AlertController, IonicModule } from '@ionic/angular/lazy';
 import { Router } from '@angular/router';
+import { addIcons } from 'ionicons';
+import { ellipsisVertical } from 'ionicons/icons';
 import Swal from 'sweetalert2';
 import { EntradaBitacora, EntradaProducto } from '../../models/entrada.model';
 import { ApiService } from '../../services/api.service';
 import { sumQuantities } from '../../utils/quantity';
+
+addIcons({ 'ellipsis-vertical': ellipsisVertical });
 
 @Component({
   selector: 'app-entries',
@@ -23,10 +27,13 @@ export class EntriesPage {
   dateTo = '';
   isLoadingEntries = true;
   filterMessage = '';
+  readonly expandedEntries = signal<Set<number | string>>(new Set());
 
   constructor(
     private readonly apiService: ApiService,
-    private readonly router: Router
+    private readonly router: Router,
+    private readonly actionSheetController: ActionSheetController,
+    private readonly alertController: AlertController
   ) {}
 
   ionViewWillEnter(): void {
@@ -59,6 +66,21 @@ export class EntriesPage {
 
   trackByEntryId(index: number, entry: EntradaBitacora): number | string {
     return entry.id ?? `${entry.fecha}-${entry.proveedor}-${index}`;
+  }
+
+  isProductsExpanded(entry: EntradaBitacora, index: number): boolean {
+    return this.expandedEntries().has(this.trackByEntryId(index, entry));
+  }
+
+  toggleProducts(entry: EntradaBitacora, index: number): void {
+    const key = this.trackByEntryId(index, entry);
+    const expanded = new Set(this.expandedEntries());
+    if (expanded.has(key)) {
+      expanded.delete(key);
+    } else {
+      expanded.add(key);
+    }
+    this.expandedEntries.set(expanded);
   }
 
   trackByProductLine(index: number, item: EntradaProducto): string {
@@ -107,6 +129,7 @@ export class EntriesPage {
     this.apiService.getEntradas().subscribe({
       next: (entries) => {
         this.isLoadingEntries = false;
+        this.expandedEntries.set(new Set());
         this.entries = [...entries].sort((a, b) => b.fecha.localeCompare(a.fecha));
         this.filterEntries();
       },
@@ -187,27 +210,67 @@ export class EntriesPage {
         return;
       }
 
-      this.apiService.deleteEntrada(id).subscribe({
-        next: () => {
-          this.loadEntries();
-          void Swal.fire({
-            icon: 'success',
-            title: 'Entrada eliminada',
-            text: 'La entrada se eliminó correctamente.',
-            timer: 1500,
-            timerProgressBar: true,
-            showConfirmButton: false
-          });
-        },
-        error: () => {
-          void Swal.fire({
-            icon: 'error',
-            title: 'No se pudo eliminar',
-            text: 'Ocurrió un error al eliminar la entrada.',
-            confirmButtonText: 'Entendido'
-          });
-        }
-      });
+      this.performDeleteEntry(id);
+    });
+  }
+
+  async openMobileEntryActions(entry: EntradaBitacora): Promise<void> {
+    const actionSheet = await this.actionSheetController.create({
+      buttons: [
+        { text: 'Editar', role: 'edit' },
+        { text: 'Eliminar', role: 'destructive' },
+        { text: 'Cancelar', role: 'cancel' }
+      ]
+    });
+
+    await actionSheet.present();
+    const { role } = await actionSheet.onDidDismiss();
+
+    if (role === 'edit') {
+      this.openEditForm(entry);
+    } else if (role === 'destructive' && entry.id) {
+      await this.confirmMobileDelete(entry.id);
+    }
+  }
+
+  private async confirmMobileDelete(id: number): Promise<void> {
+    const alert = await this.alertController.create({
+      header: '¿Eliminar entrada?',
+      message: 'Esta acción no se puede deshacer.',
+      buttons: [
+        { text: 'Cancelar', role: 'cancel' },
+        { text: 'Eliminar', role: 'confirm' }
+      ]
+    });
+
+    await alert.present();
+    const { role } = await alert.onDidDismiss();
+    if (role === 'confirm') {
+      this.performDeleteEntry(id);
+    }
+  }
+
+  private performDeleteEntry(id: number): void {
+    this.apiService.deleteEntrada(id).subscribe({
+      next: () => {
+        this.loadEntries();
+        void Swal.fire({
+          icon: 'success',
+          title: 'Entrada eliminada',
+          text: 'La entrada se eliminó correctamente.',
+          timer: 1500,
+          timerProgressBar: true,
+          showConfirmButton: false
+        });
+      },
+      error: () => {
+        void Swal.fire({
+          icon: 'error',
+          title: 'No se pudo eliminar',
+          text: 'Ocurrió un error al eliminar la entrada.',
+          confirmButtonText: 'Entendido'
+        });
+      }
     });
   }
 }

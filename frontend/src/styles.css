@@ -40,6 +40,15 @@
 
 :root {
   --theme-danger: #dc2626;
+  --theme-card-background: #ffffff;
+  --theme-control-background: #ffffff;
+  --theme-text-primary: #0f172a;
+  --theme-text-secondary: #475569;
+  --theme-border-color: #e2e8f0;
+  --theme-accent-color: #0369a1;
+  --theme-accent-contrast-text: #ffffff;
+  --theme-segment-selected-background: #e0f2fe;
+  --theme-segment-selected-text: #075985;
   --dashboard-hero-foreground: #ffffff;
   --dashboard-chart-primary: #38bdf8;
   --dashboard-chart-secondary: #7dd3fc;
@@ -55,6 +64,15 @@ html {
 
 html.dark {
   --theme-danger: #e11d48;
+  --theme-card-background: #1e293b;
+  --theme-control-background: #1e293b;
+  --theme-text-primary: #f1f5f9;
+  --theme-text-secondary: #94a3b8;
+  --theme-border-color: #475569;
+  --theme-accent-color: #7dd3fc;
+  --theme-accent-contrast-text: #0f172a;
+  --theme-segment-selected-background: #0c4a6e;
+  --theme-segment-selected-text: #f0f9ff;
   --dashboard-hero-foreground: #f8fafc;
   --dashboard-chart-primary: #7dd3fc;
   --dashboard-chart-secondary: #bae6fd;
@@ -74,6 +92,54 @@ html.dark ion-app {
 
 html.dark ion-content {
   --background: #0f172a;
+}
+
+.entries-mobile-header ion-toolbar,
+.entries-mobile-header ion-segment {
+  --background: var(--theme-card-background);
+  --color: var(--theme-text-primary);
+}
+
+.entries-mobile-header ion-toolbar {
+  --border-color: var(--theme-border-color);
+}
+
+.entries-mobile-header ion-searchbar {
+  --background: var(--theme-control-background);
+  --color: var(--theme-text-primary);
+  --placeholder-color: var(--theme-text-secondary);
+  --icon-color: var(--theme-text-secondary);
+  --clear-button-color: var(--theme-text-secondary);
+}
+
+.entries-mobile-header ion-segment-button {
+  --color: var(--theme-text-secondary);
+  --background: transparent;
+  --background-checked: var(--theme-segment-selected-background);
+  --color-checked: var(--theme-segment-selected-text);
+  --indicator-color: var(--theme-accent-color);
+}
+
+.entries-mobile-card {
+  --background: var(--theme-card-background);
+  --color: var(--theme-text-primary);
+}
+
+.entries-mobile-card ion-list,
+.entries-mobile-card ion-item {
+  --background: transparent;
+  --ion-item-background: transparent;
+  --color: var(--theme-text-primary);
+}
+
+.entries-mobile-card ion-card-title,
+.entries-mobile-card ion-label,
+.entries-mobile-card ion-note {
+  --color: var(--theme-text-primary);
+}
+
+.entries-mobile-card ion-button {
+  --color: var(--theme-accent-color);
 }
 
 html.dark .bg-white {
@@ -229,18 +295,25 @@ html.dark ion-modal,
 html.dark ion-popover,
 html.dark ion-select-popover,
 html.dark ion-toast {
-  --background: #1e293b;
-  --color: #f1f5f9;
-  --button-color: #7dd3fc;
-  --border-color: #475569;
+  --background: var(--theme-card-background);
+  --color: var(--theme-text-primary);
+  --ion-background-color: var(--theme-card-background);
+  --ion-text-color: var(--theme-text-primary);
+  --button-color: var(--theme-accent-color);
+  --border-color: var(--theme-border-color);
 }
 
 html.dark .swal2-popup {
-  background: #1e293b;
-  color: #f1f5f9;
+  background: var(--theme-card-background);
+  color: var(--theme-text-primary);
 }
 
 html.dark .swal2-title,
 html.dark .swal2-html-container {
-  color: #f1f5f9;
+  color: var(--theme-text-primary);
+}
+
+html.dark .swal2-styled.swal2-confirm {
+  background-color: var(--theme-accent-color);
+  color: var(--theme-accent-contrast-text);
 }

@@ -74,4 +74,60 @@ describe('EntriesPage', () => {
     page.entrySearch = 'ERP-0001';
     expect(page.visibleEntries.map((entry) => entry.id)).toEqual([1]);
   });
+
+  it('renders mobile cards with progressive product disclosure', () => {
+    const fixture = TestBed.createComponent(EntriesPage);
+    const page = fixture.componentInstance;
+    const entry: EntradaBitacora = {
+      id: 4,
+      fecha: '2026-11-26',
+      proveedor: 'Proveedor C',
+      hora: '11:00:00',
+      yaIngresadoErp: false,
+      productos: [
+        { producto: 'Producto 1', cantidad: 1 },
+        { producto: 'Producto 2', cantidad: 2 },
+        { producto: 'Producto 3', cantidad: 3 },
+        { producto: 'Producto 4', cantidad: 4 }
+      ]
+    };
+
+    page.entries = [entry];
+    page.filteredEntries = [entry];
+    page.isLoadingEntries = false;
+    fixture.detectChanges();
+
+    const card = fixture.nativeElement.querySelector('ion-card') as HTMLElement;
+    expect(card).not.toBeNull();
+    expect(card.textContent).toContain('Proveedor C');
+    expect(card.textContent).toContain('Orden de compra');
+    expect(card.textContent).toContain('Consecutivo ERP');
+    expect(card.textContent).toContain('Número(s) de factura');
+    expect(card.textContent).toContain('Ver 2 productos más');
+    expect(card.textContent).not.toContain('Producto 3');
+
+    page.toggleProducts(entry, 0);
+    fixture.detectChanges();
+    expect(card.textContent).toContain('Producto 3');
+    expect(card.textContent).toContain('Producto 4');
+    expect(card.textContent).toContain('Ver menos');
+
+    page.toggleProducts({ ...entry, id: 5 }, 1);
+    expect(page.isProductsExpanded(entry, 0)).toBeTrue();
+    expect(page.isProductsExpanded({ ...entry, id: 5 }, 1)).toBeTrue();
+    page.toggleProducts(entry, 0);
+    expect(page.isProductsExpanded(entry, 0)).toBeFalse();
+  });
+
+  it('shows loading and empty states', () => {
+    const fixture = TestBed.createComponent(EntriesPage);
+    const page = fixture.componentInstance;
+
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Cargando entradas...');
+
+    page.isLoadingEntries = false;
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('No se encontraron entradas');
+  });
 });
