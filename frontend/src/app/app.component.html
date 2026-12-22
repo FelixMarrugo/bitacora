@@ -1,4 +1,4 @@
-<ion-app>
-  <app-navbar *ngIf="showNavbar"></app-navbar>
+<ion-app [class.app-shell-collapsed]="sidebarCollapsed">
+  <app-navbar *ngIf="showNavbar" (collapseChange)="onSidebarCollapseChange($event)"></app-navbar>
   <ion-router-outlet></ion-router-outlet>
 </ion-app>

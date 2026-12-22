@@ -14,6 +14,7 @@ import { ThemeService } from './services/theme.service';
 })
 export class AppComponent {
   showNavbar = false;
+  sidebarCollapsed = false;
 
   constructor(
     themeService: ThemeService,
@@ -27,6 +28,10 @@ export class AppComponent {
         this.updateNavbarVisibility();
       }
     });
+  }
+
+  onSidebarCollapseChange(collapsed: boolean): void {
+    this.sidebarCollapsed = collapsed;
   }
 
   private updateNavbarVisibility(): void {
