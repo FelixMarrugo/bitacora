@@ -1,143 +1,336 @@
 <ion-content>
-  <main class="mx-auto grid w-full max-w-5xl gap-6 p-4 sm:p-6 lg:p-8">
+  <main class="mx-auto w-full max-w-6xl p-4 sm:p-6 lg:p-8">
     <header class="grid gap-2">
-      <a class="w-fit text-sm font-semibold text-sky-700 no-underline hover:underline" routerLink="/inventario">← Volver a inventarios</a>
-      <p class="text-sm font-semibold text-sky-700">Control de existencias</p>
-      <h1 class="text-3xl font-bold tracking-tight text-slate-900">{{ inventoryId ? 'Editar inventario' : 'Nuevo inventario' }}</h1>
-      <p class="text-sm text-slate-500">Cuenta rollos, paquetes de bolsas e insumos en secciones independientes.</p>
+      <a class="w-fit text-sm font-semibold text-sky-700 no-underline hover:underline dark:text-sky-300" routerLink="/inventario">← Volver a inventarios</a>
+      <p class="text-sm font-semibold text-sky-700 dark:text-sky-300">Control de existencias</p>
+      <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-3xl">{{ inventoryId ? 'Editar inventario' : 'Nuevo inventario' }}</h1>
+      <p class="text-sm text-slate-500 dark:text-slate-400">Completa el conteo por secciones. Tu avance se conserva en este dispositivo.</p>
     </header>
 
-    <section *ngIf="isLoading" class="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">Cargando inventario y catálogos...</section>
-    <form *ngIf="!isLoading" class="grid gap-6" (ngSubmit)="submit()" novalidate>
-      <section class="grid gap-5 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:grid-cols-2 sm:p-6">
-        <label class="grid gap-1.5 text-sm font-medium text-slate-700 sm:col-span-1">
-          Fecha del inventario
-          <input class="rounded-lg border border-slate-300 px-3 py-2.5 text-sm" type="date" name="fecha" [(ngModel)]="fecha" title="Fecha en la que se realiza el conteo." required>
-        </label>
-      </section>
+    <section *ngIf="isLoading" class="mt-6 rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400">Cargando inventario y catálogos...</section>
 
-      <ng-container *ngFor="let category of rollCategories; let categoryIndex = index">
-        <section class="grid gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-          <div class="flex flex-wrap items-center justify-between gap-3">
+    <form *ngIf="!isLoading" id="inventory-form" class="mt-6" (ngSubmit)="submit()" novalidate>
+      <nav class="mb-5 grid grid-cols-5 gap-1" aria-label="Pasos del inventario">
+        <button
+          *ngFor="let step of steps; let i = index"
+          type="button"
+          class="min-h-11 rounded-lg px-1 py-2 text-xs font-semibold transition-colors sm:text-sm"
+          [ngClass]="i === currentStep ? 'bg-sky-700 text-white' : i < currentStep ? 'bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-200' : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'"
+          (click)="goToStep(i)"
+        >
+          <span class="block">{{ i + 1 }}</span>
+          <span class="hidden sm:block">{{ step }}</span>
+        </button>
+      </nav>
+
+      <div class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start">
+        <div class="grid gap-5">
+          <section *ngIf="currentStep === 0" class="grid gap-5 rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-800 sm:p-6">
             <div>
-              <p class="text-xs font-semibold uppercase tracking-wide text-sky-700">Sección {{ categoryIndex + 1 }} de {{ rollCategories.length }}</p>
-              <h2 class="mt-1 text-lg font-semibold text-slate-900">{{ category }}</h2>
-              <p class="mt-1 text-sm text-slate-500">Registra cada peso y cantidad de esta categoría.</p>
+              <h2 class="text-lg font-semibold text-slate-900 dark:text-slate-100">Datos generales</h2>
+              <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Confirma la fecha antes de comenzar el conteo.</p>
             </div>
-            <button class="min-h-11 rounded-lg border border-sky-700 px-3 py-2 text-sm font-semibold text-sky-700 hover:bg-sky-50 disabled:cursor-not-allowed disabled:opacity-50" type="button" (click)="addRollLine(category)" [disabled]="!hasActiveRolls(category)">Agregar fila</button>
-          </div>
-
-          <p *ngIf="!hasActiveRolls(category) && rollLinesFor(category).length === 0" class="rounded-lg bg-amber-50 p-4 text-sm text-amber-800">
-            No hay productos activos de esta categoría. <a class="font-semibold underline" routerLink="/catalogos">Administra Catálogos</a> para agregar o activar uno.
-          </p>
-          <div *ngIf="rollLinesFor(category).length === 0 && hasActiveRolls(category)" class="rounded-lg border border-dashed border-slate-300 p-5 text-center text-sm text-slate-500">
-            Sin filas en esta sección. Los productos no contados aparecerán con total cero en el reporte.
-          </div>
-          <div *ngFor="let line of rollLinesFor(category); let i = index" class="grid grid-cols-2 items-start gap-3 rounded-lg border border-slate-200 p-3 sm:grid-cols-[minmax(0,1.5fr)_minmax(8rem,0.8fr)_minmax(7rem,0.6fr)_minmax(7rem,0.6fr)_auto]">
-            <label class="col-span-2 grid min-w-0 gap-1.5 text-sm font-medium text-slate-700 sm:col-span-1">
-              Producto
-              <select class="w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm" [(ngModel)]="line.rollId" (ngModelChange)="onRollSelectionChange(line)" [name]="'roll-' + categoryIndex + '-' + i" title="Selecciona un producto de esta categoría." required>
-                <option *ngFor="let roll of rollOptionsFor(line, category)" [ngValue]="roll.id">{{ rollLabel(roll) }}</option>
-              </select>
+            <label class="grid max-w-md gap-1.5 text-sm font-medium text-slate-700 dark:text-slate-200">
+              Fecha del inventario
+              <input class="min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100" type="date" name="fecha" [(ngModel)]="fecha" (ngModelChange)="saveDraft()" required>
             </label>
-            <label class="grid min-w-0 gap-1.5 text-sm font-medium text-slate-700">
-              Peso (kg)
-              <input class="w-full min-w-0 rounded-lg border border-slate-300 px-3 py-2.5 text-sm" type="number" [(ngModel)]="line.weightKg" [name]="'weight-' + categoryIndex + '-' + i" min="0.001" max="999999999.999" step="0.001" title="Peso mayor que cero; admite hasta 3 decimales. Ejemplo: 15,7 o 15.7." required>
-            </label>
-            <label class="grid min-w-0 gap-1.5 text-sm font-medium text-slate-700">
-              Cantidad
-              <input class="w-full min-w-0 rounded-lg border border-slate-300 px-3 py-2.5 text-sm" type="number" [(ngModel)]="line.quantity" [name]="'roll-quantity-' + categoryIndex + '-' + i" min="1" max="2147483647" step="1" title="Cantidad entera entre 1 y 2.147.483.647." required>
-            </label>
-            <div class="grid gap-1.5 text-sm">
-              <span class="font-medium text-slate-700">Subtotal</span>
-              <span class="rounded-lg bg-slate-50 px-3 py-2.5 font-semibold text-slate-900">{{ lineTotalKg(line) | number:'1.0-3' }} kg</span>
+            <div class="grid max-w-md gap-1.5">
+              <span class="text-sm font-medium text-slate-700 dark:text-slate-200">Realizado por</span>
+              <p class="min-h-11 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-900 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100">{{ responsibleName }}</p>
             </div>
-            <button class="col-span-2 min-h-11 justify-self-end rounded-lg px-3 py-2 text-sm font-semibold text-rose-700 hover:bg-rose-50 sm:col-span-1 sm:mt-7" type="button" (click)="removeRollLine(line)" [attr.aria-label]="'Quitar fila de ' + (line.rollName || 'rollo')">Quitar</button>
-          </div>
-          <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-4">
-            <span class="text-sm font-semibold text-slate-700">Total de {{ category }}</span>
-            <span class="text-xl font-bold text-sky-800">{{ totalRollKgFor(category) | number:'1.0-3' }} kg</span>
-          </div>
-        </section>
-      </ng-container>
+          </section>
 
-      <section class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-sky-200 bg-sky-50 p-5">
-        <span class="font-semibold text-slate-700">Total acumulado de rollos</span>
-        <span class="text-xl font-bold text-sky-800">{{ totalRollKg | number:'1.0-3' }} kg</span>
-      </section>
+          <section *ngIf="currentStep === 1" class="grid gap-5 rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-800 sm:p-6">
+            <div>
+              <h2 class="text-lg font-semibold text-slate-900 dark:text-slate-100">Conteo de rollos</h2>
+              <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Selecciona una categoría y agrega cada medición.</p>
+            </div>
 
-      <section class="grid gap-4 rounded-xl border border-violet-200 bg-violet-50/60 p-5 shadow-sm sm:p-6 dark:border-violet-800 dark:bg-violet-950/30">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 class="text-lg font-semibold text-slate-900">Bolsas</h2>
-            <p class="mt-1 text-sm text-slate-600">Registra paquetes; las unidades se calculan con la cantidad por paquete del catálogo.</p>
-          </div>
-          <button class="min-h-11 rounded-lg border border-violet-700 px-3 py-2 text-sm font-semibold text-violet-800 hover:bg-violet-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-violet-400 dark:text-violet-200 dark:hover:bg-violet-900/50" type="button" (click)="addBagLine()" [disabled]="!hasActiveBags">Agregar bolsa</button>
-        </div>
-        <p *ngIf="!hasActiveBags && bagLines.length === 0" class="rounded-lg bg-amber-50 p-4 text-sm text-amber-800">
-          No hay bolsas activas. <a class="font-semibold underline" routerLink="/catalogos">Administra Catálogos</a> para agregar o activar una.
-        </p>
-        <div *ngIf="bagLines.length === 0 && hasActiveBags" class="rounded-lg border border-dashed border-violet-300 p-5 text-center text-sm text-slate-600 dark:border-violet-700">
-          Sin paquetes contados. Puedes guardar el inventario solo con rollos o insumos.
-        </div>
-        <div *ngFor="let line of bagLines; let i = index" class="grid grid-cols-2 items-start gap-3 rounded-lg border border-violet-200 bg-white p-3 dark:border-violet-800 dark:bg-slate-900 sm:grid-cols-[minmax(0,1.5fr)_minmax(8rem,0.8fr)_minmax(8rem,0.8fr)_auto]">
-          <label class="col-span-2 grid min-w-0 gap-1.5 text-sm font-medium text-slate-700 sm:col-span-1">
-            Producto
-            <select class="w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm" [(ngModel)]="line.bagId" (ngModelChange)="onBagSelectionChange(line)" [name]="'bag-' + i" title="Selecciona una bolsa." required>
-              <option *ngFor="let bag of bagOptionsFor(line)" [ngValue]="bag.id">{{ bagLabel(bag) }}</option>
-            </select>
-          </label>
-          <label class="grid min-w-0 gap-1.5 text-sm font-medium text-slate-700">
-            Paquetes
-            <input class="w-full min-w-0 rounded-lg border border-slate-300 px-3 py-2.5 text-sm" type="number" [(ngModel)]="line.quantity" [name]="'bag-quantity-' + i" min="1" max="2147483647" step="1" title="Cantidad entera de paquetes." required>
-          </label>
-          <div class="grid gap-1.5 text-sm">
-            <span class="font-medium text-slate-700">Total bolsas</span>
-            <span class="rounded-lg bg-violet-50 px-3 py-2.5 font-semibold text-violet-900 dark:bg-violet-950 dark:text-violet-100">{{ bagLineUnits(line) }} unidades</span>
-          </div>
-          <button class="col-span-2 min-h-11 justify-self-end rounded-lg px-3 py-2 text-sm font-semibold text-rose-700 hover:bg-rose-50 sm:col-span-1 sm:mt-7" type="button" (click)="removeBagLine(line)" [attr.aria-label]="'Quitar fila de ' + (line.bagName || 'bolsas')">Quitar</button>
-        </div>
-        <div class="flex flex-wrap items-center justify-between gap-2 border-t border-violet-200 pt-4 dark:border-violet-800">
-          <span class="text-sm font-semibold text-slate-700">Total bolsas contadas ({{ totalBagPackages }} paquetes)</span>
-          <span class="text-xl font-bold text-violet-900 dark:text-violet-100">{{ totalBagUnits | number }} unidades</span>
-        </div>
-      </section>
+            <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              <button
+                *ngFor="let category of rollCategories"
+                type="button"
+                class="min-h-11 rounded-lg border px-2 py-2 text-xs font-semibold sm:text-sm"
+                [ngClass]="activeRollCategory === category ? 'border-sky-700 bg-sky-50 text-sky-800 dark:border-sky-400 dark:bg-sky-950 dark:text-sky-200' : 'border-slate-300 text-slate-600 dark:border-slate-600 dark:text-slate-300'"
+                (click)="selectRollCategory(category)"
+              >
+                {{ shortCategory(category) }}
+              </button>
+            </div>
 
-      <section class="grid gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 class="text-lg font-semibold text-slate-900">Insumos adicionales</h2>
-            <p class="mt-1 text-sm text-slate-500">Registra la cantidad según la unidad definida en el catálogo.</p>
-          </div>
-          <button class="min-h-11 rounded-lg border border-sky-700 px-3 py-2 text-sm font-semibold text-sky-700 hover:bg-sky-50" type="button" (click)="addSupplyLine()">Agregar insumo</button>
-        </div>
-        <p *ngIf="supplies.length === 0" class="rounded-lg bg-amber-50 p-4 text-sm text-amber-800">
-          No hay insumos en el catálogo. <a class="font-semibold underline" routerLink="/catalogos">Administra Catálogos</a> para agregar uno.
-        </p>
-        <div *ngIf="supplyLines.length === 0 && supplies.length > 0" class="rounded-lg border border-dashed border-slate-300 p-5 text-center text-sm text-slate-500">Puedes agregar insumos o guardar el inventario solo con rollos.</div>
-        <div *ngFor="let line of supplyLines; let i = index" class="grid grid-cols-2 items-start gap-3 rounded-lg border border-slate-200 p-3 sm:grid-cols-[minmax(0,1fr)_minmax(10rem,0.6fr)_auto]">
-          <label class="col-span-2 grid min-w-0 gap-1.5 text-sm font-medium text-slate-700 sm:col-span-1">
-            Insumo
-            <select class="w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm" [(ngModel)]="line.supplyId" [name]="'supply-' + i" title="Selecciona un insumo del catálogo." required>
-              <option *ngFor="let supply of supplyOptionsFor(line)" [ngValue]="supply.id">{{ supply.nombre }} ({{ supply.unidad }}){{ supply.activo ? '' : ' (inactivo)' }}</option>
-            </select>
-          </label>
-          <label class="grid min-w-0 gap-1.5 text-sm font-medium text-slate-700">
-            Cantidad
-            <input class="w-full min-w-0 rounded-lg border border-slate-300 px-3 py-2.5 text-sm" type="number" [(ngModel)]="line.quantity" [name]="'supply-quantity-' + i" min="0.001" max="999999999.999" step="0.001" title="Cantidad mayor que cero; admite hasta 3 decimales." required>
-          </label>
-          <button class="col-span-2 min-h-11 justify-self-end rounded-lg px-3 py-2 text-sm font-semibold text-rose-700 hover:bg-rose-50 sm:col-span-1 sm:mt-7" type="button" (click)="removeSupplyLine(i)" [attr.aria-label]="'Quitar insumo ' + (i + 1)">Quitar</button>
-        </div>
-      </section>
+            <div id="roll-entry-form" class="grid gap-3 rounded-lg border border-sky-200 bg-sky-50/60 p-4 dark:border-sky-900 dark:bg-sky-950/20">
+              <div class="flex items-center justify-between gap-3">
+                <span class="text-sm font-semibold text-slate-700 dark:text-slate-200">Producto</span>
+                <span class="rounded-full px-3 py-1 text-xs font-bold" [ngClass]="editingRollLine ? 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200' : 'bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-200'">
+                  {{ editingRollLine ? 'Editando' : 'Agregando' }}
+                </span>
+              </div>
+              <div class="relative" (focusout)="closeRollDropdown()">
+                <input
+                  id="roll-product-search"
+                  class="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100"
+                  type="text"
+                  [(ngModel)]="rollSearch"
+                  name="rollSearch"
+                  placeholder="Escriba para buscar y seleccionar un producto"
+                  role="combobox"
+                  aria-autocomplete="list"
+                  aria-controls="roll-product-options"
+                  [attr.aria-expanded]="rollDropdownOpen"
+                  (focus)="openRollDropdown()"
+                  (ngModelChange)="onRollSearch()"
+                  (keydown)="onRollKeydown($event)"
+                >
+                <div
+                  *ngIf="rollDropdownOpen"
+                  id="roll-product-options"
+                  class="absolute left-0 right-0 top-full z-30 mt-1 max-h-60 overflow-y-auto rounded-lg border border-slate-200 bg-white py-1 shadow-lg dark:border-slate-700 dark:bg-slate-900"
+                  role="listbox"
+                  aria-label="Productos"
+                >
+                  <div
+                    *ngFor="let roll of filteredRolls(); let i = index"
+                    [id]="'roll-product-option-' + i"
+                    class="cursor-pointer px-3 py-2 text-sm text-slate-900 hover:bg-slate-50 dark:text-slate-100 dark:hover:bg-slate-800"
+                    [class.bg-sky-50]="activeRollIndex === i"
+                    [class.dark:bg-sky-950]="activeRollIndex === i"
+                    role="option"
+                    tabindex="-1"
+                    (mousedown)="$event.preventDefault()"
+                    (click)="selectQuickRoll(roll)"
+                  >
+                    {{ rollLabel(roll) }} · {{ roll.category }}
+                  </div>
+                  <p *ngIf="filteredRolls().length === 0" class="px-3 py-2 text-sm text-slate-500 dark:text-slate-400" role="status">No hay productos que coincidan con la búsqueda.</p>
+                </div>
+              </div>
+              <div class="grid gap-3 sm:grid-cols-2">
+                <label class="grid gap-1.5 text-sm font-medium text-slate-700 dark:text-slate-200">
+                  Peso (kg)
+                  <input id="roll-weight" class="min-h-11 rounded-lg border border-slate-300 bg-white px-3 text-sm dark:border-slate-600 dark:bg-slate-900" type="number" inputmode="decimal" [(ngModel)]="quickWeightKg" name="quickWeightKg" min="0.001" step="0.001">
+                </label>
+                <label class="grid gap-1.5 text-sm font-medium text-slate-700 dark:text-slate-200">
+                  Cantidad
+                  <input class="min-h-11 rounded-lg border border-slate-300 bg-white px-3 text-sm dark:border-slate-600 dark:bg-slate-900" type="number" inputmode="numeric" [(ngModel)]="quickRollQuantity" name="quickRollQuantity" min="1" step="1">
+                </label>
+              </div>
+              <div class="flex items-center justify-between gap-3">
+                <span class="text-sm font-semibold text-sky-800 dark:text-sky-300">{{ quickRollTotal() | number:'1.2-2' }} kg</span>
+                <div class="flex gap-2">
+                  <button *ngIf="editingRollLine" type="button" class="min-h-11 rounded-lg border border-slate-300 px-3 text-sm font-semibold text-slate-700 dark:border-slate-600 dark:text-slate-200" (click)="cancelQuickRollEdit()">Cancelar</button>
+                  <button type="button" class="min-h-11 rounded-lg bg-sky-700 px-4 text-sm font-semibold text-white" (click)="addQuickRoll()">{{ editingRollLine ? 'Actualizar rollo' : 'Agregar rollo' }}</button>
+                </div>
+              </div>
+            </div>
 
-      <p *ngIf="statusMessage" class="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700" role="alert" aria-live="polite">{{ statusMessage }}</p>
-      <div class="flex flex-col-reverse justify-end gap-3 sm:flex-row">
-        <a class="inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-300 px-5 py-2.5 text-sm font-semibold text-slate-700 no-underline hover:bg-slate-50" routerLink="/inventario">Cancelar</a>
-        <button class="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-sky-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-sky-800 disabled:cursor-not-allowed disabled:opacity-60" type="submit" [disabled]="isSubmitting">
+            <div class="grid gap-2">
+              <h3 class="text-sm font-semibold text-slate-700 dark:text-slate-200">Conteos agregados · {{ rollLinesFor(activeRollCategory).length }}</h3>
+              <p *ngIf="rollLinesFor(activeRollCategory).length === 0" class="rounded-lg border border-dashed border-slate-300 p-4 text-center text-sm text-slate-500 dark:border-slate-600 dark:text-slate-400">Todavía no hay rollos contados en esta categoría.</p>
+              <article *ngFor="let line of rollLinesFor(activeRollCategory); let i = index" class="flex items-center justify-between gap-3 rounded-lg border border-slate-200 p-3 dark:border-slate-700">
+                <div class="min-w-0">
+                  <p class="truncate font-semibold text-slate-900 dark:text-slate-100">{{ rollName(line) }}</p>
+                  <p class="text-sm text-slate-500 dark:text-slate-400">{{ line.weightKg }} kg × {{ line.quantity }} = {{ lineTotalKg(line) | number:'1.2-2' }} kg</p>
+                </div>
+                <div class="flex shrink-0 gap-1">
+                  <button type="button" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-sky-700 hover:bg-sky-50 dark:text-sky-300 dark:hover:bg-slate-700" (click)="editQuickRoll(line)" [attr.aria-label]="'Editar ' + rollName(line)" title="Editar">
+                    <svg class="h-5 w-5" aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="m14.7 5.3 4 4M4 20l4.2-1 10.6-10.6a2.8 2.8 0 0 0-4-4L4.2 15 4 20Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
+                  <button type="button" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-rose-700 hover:bg-rose-50 dark:text-rose-300 dark:hover:bg-rose-950/40" (click)="removeRollLine(line)" [attr.aria-label]="'Eliminar conteo ' + (i + 1)" title="Eliminar">
+                    <svg class="h-5 w-5" aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M4 7h16M9 7V4h6v3m-9 0 1 13h10l1-13M10 11v5m4-5v5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <section *ngIf="currentStep === 2" class="grid gap-5 rounded-xl border border-violet-200 bg-white p-5 shadow-sm dark:border-violet-800 dark:bg-slate-800 sm:p-6">
+            <div>
+              <h2 class="text-lg font-semibold text-slate-900 dark:text-slate-100">Conteo de bolsas</h2>
+              <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Ingresa paquetes; las unidades se calcularán automáticamente.</p>
+            </div>
+            <div id="bag-entry-form" class="grid gap-3 rounded-lg border border-violet-200 bg-violet-50/60 p-4 dark:border-violet-900 dark:bg-violet-950/20">
+              <div class="flex items-center justify-end">
+                <span class="rounded-full px-3 py-1 text-xs font-bold" [ngClass]="editingBagLine ? 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200' : 'bg-violet-100 text-violet-800 dark:bg-violet-950 dark:text-violet-200'">
+                  {{ editingBagLine ? 'Editando' : 'Agregando' }}
+                </span>
+              </div>
+              <div class="relative" (focusout)="closeBagDropdown()">
+                <label class="grid gap-1.5 text-sm font-medium text-slate-700 dark:text-slate-200" for="bag-search">Bolsa</label>
+                <input
+                  id="bag-search"
+                  class="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100"
+                  type="text"
+                  [(ngModel)]="bagSearch"
+                  name="bagSearch"
+                  placeholder="Escriba para buscar y seleccionar una bolsa"
+                  role="combobox"
+                  aria-autocomplete="list"
+                  aria-controls="bag-options"
+                  [attr.aria-expanded]="bagDropdownOpen"
+                  (focus)="openBagDropdown()"
+                  (ngModelChange)="onBagSearch()"
+                  (keydown)="onBagKeydown($event)"
+                >
+                <div *ngIf="bagDropdownOpen" id="bag-options" class="absolute left-0 right-0 top-full z-30 mt-1 max-h-60 overflow-y-auto rounded-lg border border-slate-200 bg-white py-1 shadow-lg dark:border-slate-700 dark:bg-slate-900" role="listbox" aria-label="Bolsas">
+                  <div
+                    *ngFor="let bag of filteredBags(); let i = index"
+                    class="cursor-pointer px-3 py-2 text-sm text-slate-900 hover:bg-slate-50 dark:text-slate-100 dark:hover:bg-slate-800"
+                    [class.bg-violet-50]="activeBagIndex === i"
+                    [class.dark:bg-violet-950]="activeBagIndex === i"
+                    role="option"
+                    tabindex="-1"
+                    (mousedown)="$event.preventDefault()"
+                    (click)="selectQuickBag(bag)"
+                  >
+                    {{ bagLabel(bag) }}
+                  </div>
+                  <p *ngIf="filteredBags().length === 0" class="px-3 py-2 text-sm text-slate-500 dark:text-slate-400" role="status">No hay bolsas que coincidan con la búsqueda.</p>
+                </div>
+              </div>
+              <label class="grid max-w-xs gap-1.5 text-sm font-medium text-slate-700 dark:text-slate-200">
+                Paquetes
+                <input class="min-h-11 rounded-lg border border-slate-300 bg-white px-3 text-sm dark:border-slate-600 dark:bg-slate-900" type="number" inputmode="numeric" [(ngModel)]="quickBagQuantity" name="quickBagQuantity" min="1" step="1">
+              </label>
+              <div class="flex items-center justify-between gap-3">
+                <span class="text-sm font-semibold text-violet-800 dark:text-violet-200">{{ quickBagUnits() }} unidades</span>
+                <div class="flex gap-2">
+                  <button *ngIf="editingBagLine" type="button" class="min-h-11 rounded-lg border border-slate-300 px-3 text-sm font-semibold text-slate-700 dark:border-slate-600 dark:text-slate-200" (click)="cancelQuickBagEdit()">Cancelar</button>
+                  <button type="button" class="min-h-11 rounded-lg bg-violet-700 px-4 text-sm font-semibold text-white" (click)="addQuickBag()">{{ editingBagLine ? 'Actualizar bolsa' : 'Agregar bolsa' }}</button>
+                </div>
+              </div>
+            </div>
+            <div class="grid gap-2">
+              <article *ngFor="let line of bagLines" class="flex items-center justify-between gap-3 rounded-lg border border-violet-200 p-3 dark:border-violet-800">
+                <div><p class="font-semibold text-slate-900 dark:text-slate-100">{{ line.bagName || bagName(line.bagId) }}</p><p class="text-sm text-slate-500 dark:text-slate-400">{{ line.quantity }} paquetes × {{ bagUnitsPerPackage(line) }} = {{ bagLineUnits(line) }} unidades</p></div>
+                <div class="flex shrink-0 gap-1">
+                  <button type="button" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-violet-700 hover:bg-violet-50 dark:text-violet-300 dark:hover:bg-violet-950/40" (click)="editQuickBag(line)" [attr.aria-label]="'Editar ' + (line.bagName || bagName(line.bagId))" title="Editar">
+                    <svg class="h-5 w-5" aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="m14.7 5.3 4 4M4 20l4.2-1 10.6-10.6a2.8 2.8 0 0 0-4-4L4.2 15 4 20Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
+                  <button type="button" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-rose-700 hover:bg-rose-50 dark:text-rose-300 dark:hover:bg-rose-950/40" (click)="removeBagLine(line)" [attr.aria-label]="'Eliminar ' + (line.bagName || bagName(line.bagId))" title="Eliminar">
+                    <svg class="h-5 w-5" aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M4 7h16M9 7V4h6v3m-9 0 1 13h10l1-13M10 11v5m4-5v5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
+                </div>
+              </article>
+              <p *ngIf="bagLines.length === 0" class="rounded-lg border border-dashed border-violet-300 p-4 text-center text-sm text-slate-500 dark:border-violet-700 dark:text-slate-400">Sin bolsas contadas.</p>
+            </div>
+          </section>
+
+          <section *ngIf="currentStep === 3" class="grid gap-5 rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-800 sm:p-6">
+            <div>
+              <h2 class="text-lg font-semibold text-slate-900 dark:text-slate-100">Insumos adicionales</h2>
+              <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Agrega únicamente los insumos que forman parte del conteo.</p>
+            </div>
+            <div id="supply-entry-form" class="grid gap-3 rounded-lg border border-slate-200 p-4 dark:border-slate-700">
+              <div class="flex items-center justify-end">
+                <span class="rounded-full px-3 py-1 text-xs font-bold" [ngClass]="editingSupplyLine ? 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200' : 'bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-200'">
+                  {{ editingSupplyLine ? 'Editando' : 'Agregando' }}
+                </span>
+              </div>
+              <div class="relative" (focusout)="closeSupplyDropdown()">
+                <label class="grid gap-1.5 text-sm font-medium text-slate-700 dark:text-slate-200" for="supply-search">Insumo</label>
+                <input
+                  id="supply-search"
+                  class="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100"
+                  type="text"
+                  [(ngModel)]="supplySearch"
+                  name="supplySearch"
+                  placeholder="Escriba para buscar y seleccionar un insumo"
+                  role="combobox"
+                  aria-autocomplete="list"
+                  aria-controls="supply-options"
+                  [attr.aria-expanded]="supplyDropdownOpen"
+                  (focus)="openSupplyDropdown()"
+                  (ngModelChange)="onSupplySearch()"
+                  (keydown)="onSupplyKeydown($event)"
+                >
+                <div *ngIf="supplyDropdownOpen" id="supply-options" class="absolute left-0 right-0 top-full z-30 mt-1 max-h-60 overflow-y-auto rounded-lg border border-slate-200 bg-white py-1 shadow-lg dark:border-slate-700 dark:bg-slate-900" role="listbox" aria-label="Insumos">
+                  <div
+                    *ngFor="let supply of filteredSupplies(); let i = index"
+                    class="cursor-pointer px-3 py-2 text-sm text-slate-900 hover:bg-slate-50 dark:text-slate-100 dark:hover:bg-slate-800"
+                    [class.bg-sky-50]="activeSupplyIndex === i"
+                    [class.dark:bg-sky-950]="activeSupplyIndex === i"
+                    role="option"
+                    tabindex="-1"
+                    (mousedown)="$event.preventDefault()"
+                    (click)="selectQuickSupply(supply)"
+                  >
+                    {{ supply.nombre }} ({{ supply.unidad }})
+                  </div>
+                  <p *ngIf="filteredSupplies().length === 0" class="px-3 py-2 text-sm text-slate-500 dark:text-slate-400" role="status">No hay insumos que coincidan con la búsqueda.</p>
+                </div>
+              </div>
+              <label class="grid max-w-xs gap-1.5 text-sm font-medium text-slate-700 dark:text-slate-200">
+                Cantidad
+                <input class="min-h-11 rounded-lg border border-slate-300 bg-white px-3 text-sm dark:border-slate-600 dark:bg-slate-900" type="number" inputmode="decimal" [(ngModel)]="quickSupplyQuantity" name="quickSupplyQuantity" min="0.001" step="0.001">
+              </label>
+              <div class="flex justify-end gap-2">
+                <button *ngIf="editingSupplyLine" type="button" class="min-h-11 rounded-lg border border-slate-300 px-3 text-sm font-semibold text-slate-700 dark:border-slate-600 dark:text-slate-200" (click)="cancelQuickSupplyEdit()">Cancelar</button>
+                <button type="button" class="min-h-11 rounded-lg bg-sky-700 px-4 text-sm font-semibold text-white" (click)="addQuickSupply()">{{ editingSupplyLine ? 'Actualizar insumo' : 'Agregar insumo' }}</button>
+              </div>
+            </div>
+            <div class="grid gap-2">
+              <article *ngFor="let line of supplyLines" class="flex items-center justify-between gap-3 rounded-lg border border-slate-200 p-3 dark:border-slate-700">
+                <div><p class="font-semibold text-slate-900 dark:text-slate-100">{{ supplyName(line.supplyId) }}</p><p class="text-sm text-slate-500 dark:text-slate-400">{{ line.quantity }} {{ supplyUnit(line.supplyId) }}</p></div>
+                <div class="flex shrink-0 gap-1">
+                  <button type="button" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-sky-700 hover:bg-sky-50 dark:text-sky-300 dark:hover:bg-slate-700" (click)="editQuickSupply(line)" [attr.aria-label]="'Editar ' + supplyName(line.supplyId)" title="Editar">
+                    <svg class="h-5 w-5" aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="m14.7 5.3 4 4M4 20l4.2-1 10.6-10.6a2.8 2.8 0 0 0-4-4L4.2 15 4 20Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
+                  <button type="button" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-rose-700 hover:bg-rose-50 dark:text-rose-300 dark:hover:bg-rose-950/40" (click)="removeSupplyLine(supplyLines.indexOf(line))" [attr.aria-label]="'Eliminar ' + supplyName(line.supplyId)" title="Eliminar">
+                    <svg class="h-5 w-5" aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M4 7h16M9 7V4h6v3m-9 0 1 13h10l1-13M10 11v5m4-5v5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
+                </div>
+              </article>
+              <p *ngIf="supplyLines.length === 0" class="rounded-lg border border-dashed border-slate-300 p-4 text-center text-sm text-slate-500 dark:border-slate-600 dark:text-slate-400">Sin insumos adicionales.</p>
+            </div>
+          </section>
+
+          <section *ngIf="currentStep === 4" class="grid gap-5 rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-800 sm:p-6">
+            <div>
+              <h2 class="text-lg font-semibold text-slate-900 dark:text-slate-100">Revisión</h2>
+              <p class="text-sm text-slate-500 dark:text-slate-400">Confirma los totales antes de guardar.</p>
+            </div>
+            <dl class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              <div class="rounded-lg bg-slate-100 p-3 dark:bg-slate-700"><dt class="text-xs text-slate-500 dark:text-slate-400">Realizado por</dt><dd class="font-bold text-slate-800 dark:text-slate-100">{{ responsibleName }}</dd></div>
+              <div class="rounded-lg bg-sky-50 p-3 dark:bg-sky-950"><dt class="text-xs text-slate-500 dark:text-slate-400">Rollos</dt><dd class="font-bold text-sky-800 dark:text-sky-200">{{ totalRollKg | number:'1.2-2' }} kg</dd></div>
+              <div class="rounded-lg bg-violet-50 p-3 dark:bg-violet-950"><dt class="text-xs text-slate-500 dark:text-slate-400">Bolsas</dt><dd class="font-bold text-violet-800 dark:text-violet-200">{{ totalBagUnits | number }} unidades</dd></div>
+              <div class="rounded-lg bg-slate-100 p-3 dark:bg-slate-700"><dt class="text-xs text-slate-500 dark:text-slate-400">Insumos</dt><dd class="font-bold text-slate-800 dark:text-slate-100">{{ supplyLines.length }} líneas</dd></div>
+            </dl>
+            <p *ngIf="rollLines.length === 0 && bagLines.length === 0 && supplyLines.length === 0" class="rounded-lg bg-amber-50 p-3 text-sm text-amber-800 dark:bg-amber-950 dark:text-amber-200">No has agregado ningún conteo.</p>
+          </section>
+
+          <p *ngIf="statusMessage" class="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-950 dark:text-rose-200" role="alert" aria-live="polite">{{ statusMessage }}</p>
+        </div>
+
+        <aside class="hidden rounded-xl border border-slate-200 bg-white p-5 shadow-sm lg:sticky lg:top-4 lg:grid lg:gap-4 dark:border-slate-700 dark:bg-slate-800">
+          <h2 class="font-semibold text-slate-900 dark:text-slate-100">Resumen</h2>
+          <dl class="grid gap-3 text-sm">
+            <div class="grid gap-1"><dt class="text-slate-500 dark:text-slate-400">Realizado por</dt><dd class="font-bold text-slate-900 dark:text-slate-100">{{ responsibleName }}</dd></div>
+            <div class="flex justify-between gap-3"><dt class="text-slate-500 dark:text-slate-400">Rollos</dt><dd class="font-bold text-sky-800 dark:text-sky-300">{{ totalRollKg | number:'1.2-2' }} kg</dd></div>
+            <div class="flex justify-between gap-3"><dt class="text-slate-500 dark:text-slate-400">Bolsas</dt><dd class="font-bold text-violet-800 dark:text-violet-300">{{ totalBagUnits | number }} unidades</dd></div>
+            <div class="flex justify-between gap-3"><dt class="text-slate-500 dark:text-slate-400">Insumos</dt><dd class="font-bold text-slate-800 dark:text-slate-100">{{ supplyLines.length }} líneas</dd></div>
+          </dl>
+        </aside>
+      </div>
+
+    </form>
+  </main>
+</ion-content>
+
+<ion-footer class="ion-no-border">
+  <div class="border-t border-slate-200 bg-white/95 px-4 py-3 backdrop-blur dark:border-slate-700 dark:bg-slate-900/95">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-3">
+      <div class="hidden min-w-0 sm:block">
+        <p class="text-xs text-slate-500 dark:text-slate-400">Total rollos</p>
+        <p class="font-bold text-sky-800 dark:text-sky-300">{{ totalRollKg | number:'1.2-2' }} kg</p>
+      </div>
+      <div class="flex flex-1 justify-end gap-2">
+        <button type="button" class="min-h-11 rounded-lg border border-slate-300 px-4 text-sm font-semibold text-slate-700 dark:border-slate-600 dark:text-slate-200" (click)="previousStep()" [disabled]="currentStep === 0">Atrás</button>
+        <button *ngIf="currentStep < 4" type="button" class="min-h-11 rounded-lg bg-sky-700 px-5 text-sm font-semibold text-white" (click)="nextStep()">Siguiente</button>
+        <button *ngIf="currentStep === 4" type="submit" form="inventory-form" class="min-h-11 rounded-lg bg-sky-700 px-5 text-sm font-semibold text-white disabled:opacity-60" [disabled]="isSubmitting">
           <ion-spinner *ngIf="isSubmitting" name="crescent" class="h-4 w-4"></ion-spinner>
           {{ isSubmitting ? 'Guardando...' : (inventoryId ? 'Guardar cambios' : 'Guardar inventario') }}
         </button>
       </div>
-    </form>
-  </main>
-</ion-content>
+    </div>
+  </div>
+</ion-footer>

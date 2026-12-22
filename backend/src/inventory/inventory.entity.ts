@@ -23,6 +23,9 @@ export class Inventory {
   @Column({ type: 'varchar', length: 100 })
   createdByUsername: string;
 
+  @Column({ type: 'varchar', length: 200, nullable: true })
+  createdByName?: string | null;
+
   @CreateDateColumn({ type: 'timestamp' })
   createdAt: Date;
 

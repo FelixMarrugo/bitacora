@@ -19,6 +19,7 @@ import {
   RolloInventario
 } from '../../models/inventario.model';
 import { ApiService } from '../../services/api.service';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-inventory-form',
@@ -27,6 +28,30 @@ import { ApiService } from '../../services/api.service';
   templateUrl: './inventory-form.page.html'
 })
 export class InventoryFormPage implements OnInit {
+  readonly steps = ['Datos', 'Rollos', 'Bolsas', 'Insumos', 'Revisar'];
+  currentStep = 0;
+  activeRollCategory = CategoriaRolloInventario.PAN_MASA;
+  rollSearch = '';
+  rollDropdownOpen = false;
+  activeRollIndex = -1;
+  bagSearch = '';
+  bagDropdownOpen = false;
+  activeBagIndex = -1;
+  supplySearch = '';
+  supplyDropdownOpen = false;
+  activeSupplyIndex = -1;
+  quickRollId: number | null = null;
+  quickWeightKg: number | null = null;
+  quickRollQuantity = 1;
+  quickBagId: number | null = null;
+  quickBagQuantity = 1;
+  quickSupplyId: number | null = null;
+  quickSupplyQuantity = 1;
+  editingRollLine: LineaRolloInventario | null = null;
+  editingBagLine: LineaBolsaInventario | null = null;
+  editingSupplyLine: LineaInsumoInventario | null = null;
+  private readonly draftKey = 'bitacora-inventory-draft';
+
   inventoryId: number | null = null;
   fecha = this.today();
   readonly rollCategories = CATEGORIAS_ROLLO_INVENTARIO;
@@ -46,8 +71,15 @@ export class InventoryFormPage implements OnInit {
   constructor(
     private readonly apiService: ApiService,
     private readonly route: ActivatedRoute,
-    private readonly router: Router
+    private readonly router: Router,
+    private readonly authService: AuthService
   ) {}
+
+  get responsibleName(): string {
+    const user = this.authService.getCurrentUser();
+    if (!user) return 'Usuario no identificado';
+    return `${user.firstName} ${user.lastName}`.trim() || user.username;
+  }
 
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id');
@@ -83,8 +115,421 @@ export class InventoryFormPage implements OnInit {
     });
   }
 
+  goToStep(step: number): void {
+    if (step >= 0 && step < this.steps.length) {
+      this.currentStep = step;
+    }
+  }
+
+  previousStep(): void {
+    if (this.currentStep > 0) {
+      this.currentStep--;
+    }
+  }
+
+  nextStep(): void {
+    if (this.currentStep === 0 && !this.fecha) {
+      this.statusMessage = 'Selecciona la fecha del inventario.';
+      return;
+    }
+    if (this.currentStep < this.steps.length - 1) {
+      this.currentStep++;
+      this.statusMessage = '';
+    }
+  }
+
+  selectRollCategory(category: CategoriaRolloInventario): void {
+    this.activeRollCategory = category;
+    this.rollSearch = '';
+    this.quickRollId = null;
+    this.closeRollDropdown();
+  }
+
+  shortCategory(category: CategoriaRolloInventario): string {
+    return category.replace('Rollos ', '');
+  }
+
+  filteredRolls(): RolloInventario[] {
+    const query = this.rollSearch.trim().toLowerCase();
+    return this.rolls.filter((roll) => {
+      if (!roll.activo) return false;
+      if (roll.category !== this.activeRollCategory) return false;
+      if (!query) return true;
+      return `${roll.nombre} ${roll.anchoCm} ${roll.category}`.toLowerCase().includes(query);
+    });
+  }
+
+  openRollDropdown(): void {
+    if (this.quickRollId) {
+      const selected = this.rolls.find((roll) => roll.id === this.quickRollId);
+      if (selected && this.rollSearch === this.rollLabel(selected)) {
+        this.rollSearch = '';
+      }
+    }
+    this.rollDropdownOpen = true;
+    this.activeRollIndex = 0;
+  }
+
+  closeRollDropdown(): void {
+    this.rollDropdownOpen = false;
+    this.activeRollIndex = -1;
+    if (this.quickRollId) {
+      const selected = this.rolls.find((roll) => roll.id === this.quickRollId);
+      if (selected) this.rollSearch = this.rollLabel(selected);
+    }
+  }
+
+  onRollSearch(): void {
+    this.quickRollId = null;
+    this.rollDropdownOpen = true;
+    this.activeRollIndex = 0;
+  }
+
+  selectQuickRoll(roll: RolloInventario): void {
+    if (roll.category !== this.activeRollCategory) return;
+    this.quickRollId = roll.id;
+    this.rollSearch = this.rollLabel(roll);
+    this.closeRollDropdown();
+  }
+
+  onRollKeydown(event: KeyboardEvent): void {
+    const options = this.filteredRolls();
+    if (event.key === 'Escape') {
+      this.closeRollDropdown();
+      return;
+    }
+    if (event.key === 'Enter' && this.rollDropdownOpen && options[this.activeRollIndex]) {
+      event.preventDefault();
+      this.selectQuickRoll(options[this.activeRollIndex]);
+      return;
+    }
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      if (!options.length) return;
+      const direction = event.key === 'ArrowDown' ? 1 : -1;
+      this.activeRollIndex = (this.activeRollIndex + direction + options.length) % options.length;
+    }
+  }
+
+  filteredBags(): BolsaInventario[] {
+    const query = this.bagSearch.trim().toLowerCase();
+    return this.bags.filter((bag) => bag.activo && (!query || bag.nombre.toLowerCase().includes(query)));
+  }
+
+  openBagDropdown(): void {
+    if (this.quickBagId) {
+      const selected = this.bags.find((bag) => bag.id === this.quickBagId);
+      if (selected && this.bagSearch === this.bagLabel(selected)) {
+        this.bagSearch = '';
+      }
+    }
+    this.bagDropdownOpen = true;
+    this.activeBagIndex = 0;
+  }
+
+  closeBagDropdown(): void {
+    this.bagDropdownOpen = false;
+    this.activeBagIndex = -1;
+    if (this.quickBagId) {
+      const selected = this.bags.find((bag) => bag.id === this.quickBagId);
+      if (selected) this.bagSearch = this.bagLabel(selected);
+    }
+  }
+
+  onBagSearch(): void {
+    this.quickBagId = null;
+    this.bagDropdownOpen = true;
+    this.activeBagIndex = 0;
+  }
+
+  selectQuickBag(bag: BolsaInventario): void {
+    this.quickBagId = bag.id;
+    this.bagSearch = this.bagLabel(bag);
+    this.closeBagDropdown();
+  }
+
+  onBagKeydown(event: KeyboardEvent): void {
+    const options = this.filteredBags();
+    if (event.key === 'Escape') {
+      this.closeBagDropdown();
+      return;
+    }
+    if (event.key === 'Enter' && this.bagDropdownOpen && options[this.activeBagIndex]) {
+      event.preventDefault();
+      this.selectQuickBag(options[this.activeBagIndex]);
+      return;
+    }
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      if (!options.length) return;
+      const direction = event.key === 'ArrowDown' ? 1 : -1;
+      this.activeBagIndex = (this.activeBagIndex + direction + options.length) % options.length;
+    }
+  }
+
+  filteredSupplies(): InsumoInventario[] {
+    const query = this.supplySearch.trim().toLowerCase();
+    return this.supplies.filter((supply) =>
+      supply.activo && (!query || `${supply.nombre} ${supply.unidad}`.toLowerCase().includes(query))
+    );
+  }
+
+  openSupplyDropdown(): void {
+    if (this.quickSupplyId) {
+      const selected = this.supplies.find((supply) => supply.id === this.quickSupplyId);
+      if (selected && this.supplySearch === `${selected.nombre} (${selected.unidad})`) {
+        this.supplySearch = '';
+      }
+    }
+    this.supplyDropdownOpen = true;
+    this.activeSupplyIndex = 0;
+  }
+
+  closeSupplyDropdown(): void {
+    this.supplyDropdownOpen = false;
+    this.activeSupplyIndex = -1;
+    if (this.quickSupplyId) {
+      const selected = this.supplies.find((supply) => supply.id === this.quickSupplyId);
+      if (selected) this.supplySearch = `${selected.nombre} (${selected.unidad})`;
+    }
+  }
+
+  onSupplySearch(): void {
+    this.quickSupplyId = null;
+    this.supplyDropdownOpen = true;
+    this.activeSupplyIndex = 0;
+  }
+
+  selectQuickSupply(supply: InsumoInventario): void {
+    this.quickSupplyId = supply.id;
+    this.supplySearch = `${supply.nombre} (${supply.unidad})`;
+    this.closeSupplyDropdown();
+  }
+
+  onSupplyKeydown(event: KeyboardEvent): void {
+    const options = this.filteredSupplies();
+    if (event.key === 'Escape') {
+      this.closeSupplyDropdown();
+      return;
+    }
+    if (event.key === 'Enter' && this.supplyDropdownOpen && options[this.activeSupplyIndex]) {
+      event.preventDefault();
+      this.selectQuickSupply(options[this.activeSupplyIndex]);
+      return;
+    }
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      if (!options.length) return;
+      const direction = event.key === 'ArrowDown' ? 1 : -1;
+      this.activeSupplyIndex = (this.activeSupplyIndex + direction + options.length) % options.length;
+    }
+  }
+
+  quickRollTotal(): number {
+    return Number((Number(this.quickWeightKg || 0) * Number(this.quickRollQuantity || 0)).toFixed(2));
+  }
+
+  quickBagUnits(): number {
+    if (!this.quickBagId) return 0;
+    const bag = this.bags.find((item) => item.id === this.quickBagId);
+    return Number(this.quickBagQuantity || 0) * Number(bag?.cantidadPorPaquete || 0);
+  }
+
+  addQuickRoll(): void {
+    const roll = this.rolls.find((item) => item.id === this.quickRollId);
+    const weight = Number(this.quickWeightKg);
+    const quantity = Number(this.quickRollQuantity);
+    if (!roll || !Number.isFinite(weight) || weight <= 0 || !Number.isInteger(quantity) || quantity <= 0) {
+      this.statusMessage = 'Selecciona un rollo e ingresa peso positivo y cantidad entera mayor que cero.';
+      return;
+    }
+    if (this.editingRollLine) {
+      this.editingRollLine.rollId = roll.id;
+      this.editingRollLine.rollCategory = roll.category;
+      this.editingRollLine.rollName = this.rollLabel(roll);
+      this.editingRollLine.weightKg = weight;
+      this.editingRollLine.quantity = quantity;
+      this.editingRollLine = null;
+      void Swal.fire({ icon: 'info', title: 'Actualizando', timer: 900, showConfirmButton: false });
+    } else {
+      this.rollLines.push({
+        rollId: roll.id,
+        rollCategory: roll.category,
+        rollName: this.rollLabel(roll),
+        weightKg: weight,
+        quantity
+      });
+      void Swal.fire({ icon: 'success', title: 'Agregado', timer: 900, showConfirmButton: false });
+    }
+    this.resetQuickRoll();
+    this.statusMessage = '';
+    this.saveDraft();
+  }
+
+  editQuickRoll(line: LineaRolloInventario): void {
+    this.editingRollLine = line;
+    this.activeRollCategory = this.categoryForLine(line);
+    this.quickRollId = line.rollId;
+    this.quickWeightKg = Number(line.weightKg);
+    this.quickRollQuantity = Number(line.quantity);
+    this.rollSearch = this.rollName(line);
+    this.scrollToEntryForm('roll-entry-form');
+  }
+
+  cancelQuickRollEdit(): void {
+    this.editingRollLine = null;
+    this.resetQuickRoll();
+  }
+
+  private resetQuickRoll(): void {
+    this.quickRollId = null;
+    this.quickWeightKg = null;
+    this.quickRollQuantity = 1;
+  }
+
+  addQuickBag(): void {
+    const bag = this.bags.find((item) => item.id === this.quickBagId);
+    const quantity = Number(this.quickBagQuantity);
+    if (!bag || !Number.isInteger(quantity) || quantity <= 0) {
+      this.statusMessage = 'Selecciona una bolsa e ingresa una cantidad entera de paquetes mayor que cero.';
+      return;
+    }
+    if (this.editingBagLine) {
+      this.editingBagLine.bagId = bag.id;
+      this.editingBagLine.bagName = bag.nombre;
+      this.editingBagLine.cantidadPorPaquete = bag.cantidadPorPaquete;
+      this.editingBagLine.quantity = quantity;
+      this.editingBagLine = null;
+      void Swal.fire({ icon: 'info', title: 'Actualizando', timer: 900, showConfirmButton: false });
+    } else {
+      this.bagLines.push({
+        bagId: bag.id,
+        bagName: bag.nombre,
+        cantidadPorPaquete: bag.cantidadPorPaquete,
+        quantity
+      });
+      void Swal.fire({ icon: 'success', title: 'Agregado', timer: 900, showConfirmButton: false });
+    }
+    this.quickBagId = null;
+    this.quickBagQuantity = 1;
+    this.statusMessage = '';
+    this.saveDraft();
+  }
+
+  editQuickBag(line: LineaBolsaInventario): void {
+    this.editingBagLine = line;
+    this.quickBagId = line.bagId;
+    this.quickBagQuantity = Number(line.quantity);
+    this.bagSearch = this.bagName(line.bagId);
+    const bag = this.bags.find((item) => item.id === line.bagId);
+    if (bag) this.bagSearch = this.bagLabel(bag);
+    this.scrollToEntryForm('bag-entry-form');
+  }
+
+  cancelQuickBagEdit(): void {
+    this.editingBagLine = null;
+    this.quickBagId = null;
+    this.quickBagQuantity = 1;
+  }
+
+  addQuickSupply(): void {
+    const supply = this.supplies.find((item) => item.id === this.quickSupplyId);
+    const quantity = Number(this.quickSupplyQuantity);
+    if (!supply || !Number.isFinite(quantity) || quantity <= 0) {
+      this.statusMessage = 'Selecciona un insumo e ingresa una cantidad mayor que cero.';
+      return;
+    }
+    if (this.editingSupplyLine) {
+      this.editingSupplyLine.supplyId = supply.id;
+      this.editingSupplyLine.supplyName = supply.nombre;
+      this.editingSupplyLine.unit = supply.unidad;
+      this.editingSupplyLine.quantity = quantity;
+      this.editingSupplyLine = null;
+      void Swal.fire({ icon: 'info', title: 'Actualizando', timer: 900, showConfirmButton: false });
+    } else {
+      this.supplyLines.push({ supplyId: supply.id, supplyName: supply.nombre, unit: supply.unidad, quantity });
+      void Swal.fire({ icon: 'success', title: 'Agregado', timer: 900, showConfirmButton: false });
+    }
+    this.quickSupplyId = null;
+    this.quickSupplyQuantity = 1;
+    this.statusMessage = '';
+    this.saveDraft();
+  }
+
+  editQuickSupply(line: LineaInsumoInventario): void {
+    this.editingSupplyLine = line;
+    this.quickSupplyId = line.supplyId;
+    this.quickSupplyQuantity = Number(line.quantity);
+    const supply = this.supplies.find((item) => item.id === line.supplyId);
+    this.supplySearch = supply ? `${supply.nombre} (${supply.unidad})` : this.supplyName(line.supplyId);
+    this.scrollToEntryForm('supply-entry-form');
+  }
+
+  cancelQuickSupplyEdit(): void {
+    this.editingSupplyLine = null;
+    this.quickSupplyId = null;
+    this.quickSupplyQuantity = 1;
+  }
+
+  private scrollToEntryForm(elementId: string): void {
+    setTimeout(() => {
+      const form = document.getElementById(elementId);
+      form?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (elementId === 'roll-entry-form') {
+        document.getElementById('roll-weight')?.focus({ preventScroll: true });
+      } else {
+        form?.querySelector<HTMLElement>('select, input')?.focus({ preventScroll: true });
+      }
+    });
+  }
+
+  rollName(line: LineaRolloInventario): string {
+    const roll = this.rolls.find((item) => item.id === line.rollId);
+    return line.rollName || (roll ? this.rollLabel(roll) : `Rollo ${line.rollId}`);
+  }
+
+  bagName(id: number): string {
+    return this.bags.find((bag) => bag.id === id)?.nombre || `Bolsa ${id}`;
+  }
+
+  supplyName(id: number): string {
+    return this.supplies.find((supply) => supply.id === id)?.nombre || `Insumo ${id}`;
+  }
+
+  supplyUnit(id: number): string {
+    return this.supplies.find((supply) => supply.id === id)?.unidad || '';
+  }
+
+  bagUnitsPerPackage(line: LineaBolsaInventario): number {
+    return line.cantidadPorPaquete ??
+      this.bags.find((bag) => bag.id === line.bagId)?.cantidadPorPaquete ??
+      0;
+  }
+
+  saveDraft(): void {
+    if (this.inventoryId !== null) return;
+    try {
+      localStorage.setItem(this.draftKey, JSON.stringify({
+        fecha: this.fecha,
+        rollLines: this.rollLines,
+        bagLines: this.bagLines,
+        supplyLines: this.supplyLines
+      }));
+    } catch {
+      // Private browsing or storage restrictions should not block the count.
+    }
+  }
+
+  clearDraft(): void {
+    try {
+      localStorage.removeItem(this.draftKey);
+    } catch {
+      // Storage may be unavailable.
+    }
+  }
+
   get totalRollKg(): number {
-    return this.rollLines.reduce((total, line) => total + this.lineTotalKg(line), 0);
+    return Number(this.rollLines.reduce((total, line) => total + this.lineTotalKg(line), 0).toFixed(2));
   }
 
   get totalBagPackages(): number {
@@ -123,13 +568,14 @@ export class InventoryFormPage implements OnInit {
   }
 
   totalRollKgFor(category: CategoriaRolloInventario): number {
-    return this.rollLinesFor(category).reduce((total, line) => total + this.lineTotalKg(line), 0);
+    return Number(this.rollLinesFor(category).reduce((total, line) => total + this.lineTotalKg(line), 0).toFixed(2));
   }
 
   removeRollLine(line: LineaRolloInventario): void {
     const index = this.rollLines.indexOf(line);
     if (index >= 0) {
       this.rollLines.splice(index, 1);
+      this.saveDraft();
     }
   }
 
@@ -189,11 +635,13 @@ export class InventoryFormPage implements OnInit {
     const index = this.bagLines.indexOf(line);
     if (index >= 0) {
       this.bagLines.splice(index, 1);
+      this.saveDraft();
     }
   }
 
   removeSupplyLine(index: number): void {
     this.supplyLines.splice(index, 1);
+    this.saveDraft();
   }
 
   rollOptionsFor(
@@ -298,6 +746,7 @@ export class InventoryFormPage implements OnInit {
     request.subscribe({
       next: () => {
         this.isSubmitting = false;
+        this.clearDraft();
         void Swal.fire({
           icon: 'success',
           title: isEditing ? 'Inventario actualizado' : 'Inventario guardado',
@@ -330,6 +779,28 @@ export class InventoryFormPage implements OnInit {
     this.rolls = rolls;
     this.supplies = supplies;
     this.bags = bags;
+    if (this.inventoryId === null) {
+      this.restoreDraft();
+    }
+  }
+
+  private restoreDraft(): void {
+    try {
+      const rawDraft = localStorage.getItem(this.draftKey);
+      if (!rawDraft) return;
+      const draft = JSON.parse(rawDraft) as {
+        fecha?: string;
+        rollLines?: LineaRolloInventario[];
+        bagLines?: LineaBolsaInventario[];
+        supplyLines?: LineaInsumoInventario[];
+      };
+      if (draft.fecha) this.fecha = draft.fecha;
+      if (Array.isArray(draft.rollLines)) this.rollLines = draft.rollLines;
+      if (Array.isArray(draft.bagLines)) this.bagLines = draft.bagLines;
+      if (Array.isArray(draft.supplyLines)) this.supplyLines = draft.supplyLines;
+    } catch {
+      this.clearDraft();
+    }
   }
 
   private setInventory(inventory: Inventario): void {

@@ -11,6 +11,7 @@ import { InventorySupplyLine } from './inventory-supply-line.entity';
 import { InventorySupply } from './inventory-supply.entity';
 import { Inventory } from './inventory.entity';
 import { UnifiedCatalogMigrationService } from './unified-catalog-migration.service';
+import { User } from '../users/user.entity';
 
 @Module({
   imports: [
@@ -21,7 +22,8 @@ import { UnifiedCatalogMigrationService } from './unified-catalog-migration.serv
       InventoryRollLine,
       InventoryBagLine,
       InventorySupply,
-      InventorySupplyLine
+      InventorySupplyLine,
+      User
     ])
   ],
   controllers: [InventoryController],

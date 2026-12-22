@@ -31,6 +31,7 @@ import { InventoryRoll } from './inventory-roll.entity';
 import { InventorySupplyLine } from './inventory-supply-line.entity';
 import { InventorySupply } from './inventory-supply.entity';
 import { Inventory } from './inventory.entity';
+import { User } from '../users/user.entity';
 
 export interface InventoryActor {
   id: number;
@@ -45,7 +46,9 @@ export class InventoryService {
     @InjectRepository(Inventory)
     private readonly inventoryRepository: Repository<Inventory>,
     @InjectRepository(Product)
-    private readonly productRepository: Repository<Product>
+    private readonly productRepository: Repository<Product>,
+    @InjectRepository(User)
+    private readonly userRepository: Repository<User>
   ) {}
 
   async findRolls(activeOnly: boolean): Promise<InventoryRoll[]> {
@@ -182,7 +185,7 @@ export class InventoryService {
     return this.toInventorySupply(await this.productRepository.save(product));
   }
 
-  findAll({ from, to }: InventoryQueryDto): Promise<Inventory[]> {
+  async findAll({ from, to }: InventoryQueryDto): Promise<Inventory[]> {
     if (from && to && new Date(from).getTime() > new Date(to).getTime()) {
       throw new BadRequestException('La fecha inicial no puede ser posterior a la fecha final.');
     }
@@ -202,7 +205,7 @@ export class InventoryService {
       query.andWhere('inventory.fecha <= :to', { to });
     }
 
-    return query.getMany();
+    return this.hydrateResponsibleNames(await query.getMany());
   }
 
   async findOne(id: number): Promise<Inventory> {
@@ -214,7 +217,22 @@ export class InventoryService {
       throw new NotFoundException(`Inventario ${id} no encontrado.`);
     }
 
-    return inventory;
+    return (await this.hydrateResponsibleNames([inventory]))[0];
+  }
+
+  private async hydrateResponsibleNames(inventories: Inventory[]): Promise<Inventory[]> {
+    const userIds = [...new Set(inventories.map((inventory) => inventory.createdByUserId))];
+    if (userIds.length === 0) return inventories;
+    const users = await this.userRepository.findBy({ id: In(userIds) });
+    const usersById = new Map(users.map((user) => [user.id, user]));
+
+    for (const inventory of inventories) {
+      const user = usersById.get(inventory.createdByUserId);
+      if (!inventory.createdByName && user) {
+        inventory.createdByName = `${user.firstName} ${user.lastName}`.trim() || user.username;
+      }
+    }
+    return inventories;
   }
 
   async findReport(id: number) {
@@ -309,6 +327,10 @@ export class InventoryService {
     const supplyLines = dto.supplyLines ?? [];
     const bagLines = dto.bagLines ?? [];
     this.requireInventoryLines(rollLines, supplyLines, bagLines);
+    const user = await this.userRepository.findOneBy({ id: actor.id });
+    const responsibleName = user
+      ? `${user.firstName} ${user.lastName}`.trim() || user.username
+      : actor.username;
 
     const id = await this.dataSource.transaction(async (manager) => {
       const products = manager.getRepository(Product);
@@ -319,7 +341,8 @@ export class InventoryService {
         manager.getRepository(Inventory).create({
           fecha: dto.fecha,
           createdByUserId: actor.id,
-          createdByUsername: actor.username
+          createdByUsername: actor.username,
+          createdByName: responsibleName
         })
       );
       await this.saveRollLines(manager.getRepository(InventoryRollLine), inventory.id, rollLines, rolls);

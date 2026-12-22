@@ -67,10 +67,14 @@ export class InventoryPage implements OnInit {
   }
 
   totalRollKg(inventory: Inventario): number {
-    return inventory.rollLines.reduce(
+    return Number(inventory.rollLines.reduce(
       (total, line) => total + Number(line.weightKg) * Number(line.quantity),
       0
-    );
+    ).toFixed(2));
+  }
+
+  responsibleName(inventory: Inventario): string {
+    return inventory.createdByName?.trim() || inventory.createdByUsername;
   }
 
   totalRollQuantity(inventory: Inventario): number {
@@ -101,12 +105,12 @@ export class InventoryPage implements OnInit {
     inventory: Inventario,
     category: CategoriaRolloInventario
   ): number {
-    return inventory.rollLines
+    return Number(inventory.rollLines
       .filter((line) => line.rollCategory === category)
       .reduce(
         (total, line) => total + Number(line.weightKg) * Number(line.quantity),
         0
-      );
+      ).toFixed(2));
   }
 
   toggleSummary(inventoryId: number): void {

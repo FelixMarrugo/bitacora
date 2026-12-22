@@ -66,6 +66,7 @@ export interface Inventario {
   fecha: string;
   createdByUserId: number;
   createdByUsername: string;
+  createdByName?: string | null;
   createdAt: string;
   rollLines: LineaRolloInventario[];
   supplyLines: LineaInsumoInventario[];
